@@ -105,6 +105,8 @@ EM_JS(void, js_gfxStateRestore, (), { window.gfx.restore(); });
 EM_JS(void, js_gfxClipRect, (int x, int y, int w, int h), { window.gfx.clipRect(x, y, w, h); });
 EM_JS(void, js_gfxDrawRect, (float x, float y, float w, float h), { window.gfx.drawRect(x, y, w, h); });
 EM_JS(void, js_gfxFillRect, (float x, float y, float w, float h), { window.gfx.fillRect(x, y, w, h); });
+EM_JS(void, js_gfxFillCircle, (float x, float y, float r), { window.gfx.fillCircle(x, y, r); });
+EM_JS(void, js_gfxDrawCircle, (float x, float y, float r), { window.gfx.drawCircle(x, y, r); });
 EM_JS(void, js_gfxDrawLine, (float x0, float y0, float x1, float y1), { window.gfx.drawLine(x0, y0, x1, y1); });
 EM_JS(void, js_gfxDrawImage, (uint32_t img, float x, float y, float rot, float sc, int flip), {
     window.gfx.drawImage(img, x, y, rot, sc, flip);
@@ -179,6 +181,22 @@ static int lua_gfxFillRect(lua_State *L) {
     return 0;
 }
 
+static int lua_gfxFillCircle(lua_State *L) {
+    float x = (float)luaL_checknumber(L, 1);
+    float y = (float)luaL_checknumber(L, 2);
+    float r = (float)luaL_checknumber(L, 3);
+    js_gfxFillCircle(x, y, r);
+    return 0;
+}
+
+static int lua_gfxDrawCircle(lua_State *L) {
+    float x = (float)luaL_checknumber(L, 1);
+    float y = (float)luaL_checknumber(L, 2);
+    float r = (float)luaL_checknumber(L, 3);
+    js_gfxDrawCircle(x, y, r);
+    return 0;
+}
+
 static int lua_gfxDrawLine(lua_State *L) {
     float x0 = (float)luaL_checknumber(L, 1);
     float y0 = (float)luaL_checknumber(L, 2);
@@ -219,6 +237,8 @@ static const luaL_Reg gfx_funcs[] = {
     {"clipRect", lua_gfxClipRect},
     {"drawRect", lua_gfxDrawRect},
     {"fillRect", lua_gfxFillRect},
+    {"fillCircle", lua_gfxFillCircle},
+    {"drawCircle", lua_gfxDrawCircle},
     {"drawLine", lua_gfxDrawLine},
     {"drawImage", lua_gfxDrawImage},
     {"fillText", lua_gfxFillTextAlign},

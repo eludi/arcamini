@@ -25,6 +25,8 @@ enum {
     GFX_OP_DRAWIMAGE,
     GFX_OP_FILLTEXT,
     GFX_OP_BLEND,
+    GFX_OP_FILLCIRCLE,
+    GFX_OP_DRAWCIRCLE,
 };
 
 void gfxDrawBatch(const uint8_t* ops, uint32_t ops_len, const char* strings, uint32_t strings_len) {
@@ -82,6 +84,17 @@ void gfxDrawBatch(const uint8_t* ops, uint32_t ops_len, const char* strings, uin
                     gfxFillRect(x, y, w, h);
                 else
                     gfxDrawRect(x, y, w, h);
+            } break;
+            case GFX_OP_FILLCIRCLE:
+            case GFX_OP_DRAWCIRCLE: {
+                float x, y, r;
+                memcpy(&x, p, 4); p += sizeof(x);
+                memcpy(&y, p, 4); p += sizeof(y);
+                memcpy(&r, p, 4); p += sizeof(r);
+                if(opcode == GFX_OP_FILLCIRCLE)
+                    gfxFillCircle(x, y, r);
+                else
+                    gfxDrawCircle(x, y, r);
             } break;
             case GFX_OP_DRAWLINE: {
                 float x1, y1, x2, y2;

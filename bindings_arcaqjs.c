@@ -415,6 +415,26 @@ static JSValue js_gfxFillRect(JSContext *ctx, JSValueConst this_val, int argc, J
     return JS_UNDEFINED;
 }
 
+static JSValue js_gfxFillCircle(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    double x,y,r;
+    if (JS_ToFloat64(ctx, &x, argv[0]) ||
+        JS_ToFloat64(ctx, &y, argv[1]) ||
+        JS_ToFloat64(ctx, &r, argv[2]))
+        return JS_ThrowTypeError(ctx, "gfx.fillCircle expects 3 numbers");
+    gfxFillCircle((float)x,(float)y,(float)r);
+    return JS_UNDEFINED;
+}
+
+static JSValue js_gfxDrawCircle(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    double x,y,r;
+    if (JS_ToFloat64(ctx, &x, argv[0]) ||
+        JS_ToFloat64(ctx, &y, argv[1]) ||
+        JS_ToFloat64(ctx, &r, argv[2]))
+        return JS_ThrowTypeError(ctx, "gfx.drawCircle expects 3 numbers");
+    gfxDrawCircle((float)x,(float)y,(float)r);
+    return JS_UNDEFINED;
+}
+
 static JSValue js_gfxDrawLine(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     double x0,y0,x1,y1;
     if (JS_ToFloat64(ctx, &x0, argv[0]) ||
@@ -466,6 +486,8 @@ static const JSCFunctionListEntry js_gfx_funcs[] = {
     JS_CFUNC_DEF("clipRect", 4, js_gfxClipRect),
     JS_CFUNC_DEF("drawRect", 4, js_gfxDrawRect),
     JS_CFUNC_DEF("fillRect", 4, js_gfxFillRect),
+    JS_CFUNC_DEF("fillCircle", 3, js_gfxFillCircle),
+    JS_CFUNC_DEF("drawCircle", 3, js_gfxDrawCircle),
     JS_CFUNC_DEF("drawLine", 4, js_gfxDrawLine),
     JS_CFUNC_DEF("drawImage", 6, js_gfxDrawImage),
     JS_CFUNC_DEF("fillText", 5, js_gfxFillTextAlign),

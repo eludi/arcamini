@@ -35,6 +35,10 @@ extern void gfxClipRect(int x, int y, int w, int h);
 extern void gfxDrawRect(float x, float y, float w, float h);
 /// draws a filled rectangle
 extern void gfxFillRect(float x, float y, float w, float h);
+/// draws a circle outline
+extern void gfxDrawCircle(float x, float y, float r);
+/// draws a filled circle
+extern void gfxFillCircle(float x, float y, float r);
 /// draws a line
 extern void gfxDrawLine(float x0, float y0, float x1, float y1);
 /// draws an image

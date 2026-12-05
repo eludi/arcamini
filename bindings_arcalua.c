@@ -150,6 +150,22 @@ static int lua_gfxFillRect(lua_State *L) {
     return 0;
 }
 
+static int lua_gfxFillCircle(lua_State *L) {
+    float x = (float)luaL_checknumber(L, 1);
+    float y = (float)luaL_checknumber(L, 2);
+    float r = (float)luaL_checknumber(L, 3);
+    gfxFillCircle(x, y, r);
+    return 0;
+}
+
+static int lua_gfxDrawCircle(lua_State *L) {
+    float x = (float)luaL_checknumber(L, 1);
+    float y = (float)luaL_checknumber(L, 2);
+    float r = (float)luaL_checknumber(L, 3);
+    gfxDrawCircle(x, y, r);
+    return 0;
+}
+
 static int lua_gfxDrawLine(lua_State *L) {
     float x0 = (float)luaL_checknumber(L, 1);
     float y0 = (float)luaL_checknumber(L, 2);
@@ -191,6 +207,8 @@ static const luaL_Reg gfx_funcs[] = {
     {"clipRect", lua_gfxClipRect},
     {"drawRect", lua_gfxDrawRect},
     {"fillRect", lua_gfxFillRect},
+    {"fillCircle", lua_gfxFillCircle},
+    {"drawCircle", lua_gfxDrawCircle},
     {"drawLine", lua_gfxDrawLine},
     {"drawImage", lua_gfxDrawImage},
     {"fillText", lua_gfxFillTextAlign},

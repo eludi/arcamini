@@ -169,6 +169,30 @@ static bool py_gfxFillRect(int argc, py_StackRef argv) {
 	return true;
 }
 
+static bool py_gfxFillCircle(int argc, py_StackRef argv) {
+	float x, y, r;
+	if(!py_castfloat32(py_arg(0), &x) ||
+	   !py_castfloat32(py_arg(1), &y) ||
+	   !py_castfloat32(py_arg(2), &r))
+		return false;
+
+	gfxFillCircle(x, y, r);
+	py_newnone(py_retval());
+	return true;
+}
+
+static bool py_gfxDrawCircle(int argc, py_StackRef argv) {
+	float x, y, r;
+	if(!py_castfloat32(py_arg(0), &x) ||
+	   !py_castfloat32(py_arg(1), &y) ||
+	   !py_castfloat32(py_arg(2), &r))
+		return false;
+
+	gfxDrawCircle(x, y, r);
+	py_newnone(py_retval());
+	return true;
+}
+
 static bool py_gfxDrawLine(int argc, py_StackRef argv) {
 	float x0, y0, x1, y1;
 	if(!py_castfloat32(py_arg(0), &x0) ||
@@ -492,6 +516,8 @@ static void bindArcamini() {
 	py_bindfunc(gfx_ns, "clipRect", py_gfxClipRect);
 	py_bindfunc(gfx_ns, "drawRect", py_gfxDrawRect);
 	py_bindfunc(gfx_ns, "fillRect", py_gfxFillRect);
+	py_bindfunc(gfx_ns, "fillCircle", py_gfxFillCircle);
+	py_bindfunc(gfx_ns, "drawCircle", py_gfxDrawCircle);
 	py_bindfunc(gfx_ns, "drawLine", py_gfxDrawLine);
 	py_bindfunc(gfx_ns, "drawImage", py_gfxDrawImage);
 	py_bindfunc(gfx_ns, "fillText", py_gfxFillTextAlign);

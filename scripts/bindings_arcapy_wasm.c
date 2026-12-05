@@ -97,6 +97,8 @@ EM_JS(void, js_gfxStateRestore, (), { window.gfx.restore(); });
 EM_JS(void, js_gfxClipRect, (int x, int y, int w, int h), { window.gfx.clipRect(x, y, w, h); });
 EM_JS(void, js_gfxDrawRect, (float x, float y, float w, float h), { window.gfx.drawRect(x, y, w, h); });
 EM_JS(void, js_gfxFillRect, (float x, float y, float w, float h), { window.gfx.fillRect(x, y, w, h); });
+EM_JS(void, js_gfxFillCircle, (float x, float y, float r), { window.gfx.fillCircle(x, y, r); });
+EM_JS(void, js_gfxDrawCircle, (float x, float y, float r), { window.gfx.drawCircle(x, y, r); });
 EM_JS(void, js_gfxDrawLine, (float x0, float y0, float x1, float y1), { window.gfx.drawLine(x0, y0, x1, y1); });
 EM_JS(void, js_gfxDrawImage, (uint32_t img, float x, float y, float rot, float sc, int flip), {
     window.gfx.drawImage(img, x, y, rot, sc, flip);
@@ -192,6 +194,28 @@ static bool py_gfxFillRect(int argc, py_StackRef argv) {
        !py_castfloat32(py_arg(3), &h))
         return false;
     js_gfxFillRect(x, y, w, h);
+    py_newnone(py_retval());
+    return true;
+}
+
+static bool py_gfxFillCircle(int argc, py_StackRef argv) {
+    float x, y, r;
+    if(!py_castfloat32(py_arg(0), &x) ||
+       !py_castfloat32(py_arg(1), &y) ||
+       !py_castfloat32(py_arg(2), &r))
+        return false;
+    js_gfxFillCircle(x, y, r);
+    py_newnone(py_retval());
+    return true;
+}
+
+static bool py_gfxDrawCircle(int argc, py_StackRef argv) {
+    float x, y, r;
+    if(!py_castfloat32(py_arg(0), &x) ||
+       !py_castfloat32(py_arg(1), &y) ||
+       !py_castfloat32(py_arg(2), &r))
+        return false;
+    js_gfxDrawCircle(x, y, r);
     py_newnone(py_retval());
     return true;
 }
@@ -589,6 +613,8 @@ static void bindArcamini() {
     py_bindfunc(gfx_ns, "clipRect", py_gfxClipRect);
     py_bindfunc(gfx_ns, "drawRect", py_gfxDrawRect);
     py_bindfunc(gfx_ns, "fillRect", py_gfxFillRect);
+    py_bindfunc(gfx_ns, "fillCircle", py_gfxFillCircle);
+    py_bindfunc(gfx_ns, "drawCircle", py_gfxDrawCircle);
     py_bindfunc(gfx_ns, "drawLine", py_gfxDrawLine);
     py_bindfunc(gfx_ns, "drawImage", py_gfxDrawImage);
     py_bindfunc(gfx_ns, "fillText", py_gfxFillTextAlign);

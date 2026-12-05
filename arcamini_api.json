@@ -156,6 +156,24 @@
 				"returnType": null,
 				"description": "Draws the outline of a rectangle at position (x,y) with width w and height h"
 			},
+			{ "function":"fillCircle",
+				"parameters": [
+					{ "name":"x", "type":"float", "description": "the horizontal position of the circle's center" },
+					{ "name":"y", "type":"float", "description": "the vertical position of the circle's center" },
+					{ "name":"r", "type":"float", "description": "the radius of the circle" }
+				],
+				"returnType": null,
+				"description": "Draws a filled circle centered at (x,y) with radius r"
+			},
+			{ "function":"drawCircle",
+				"parameters": [
+					{ "name":"x", "type":"float", "description": "the horizontal position of the circle's center" },
+					{ "name":"y", "type":"float", "description": "the vertical position of the circle's center" },
+					{ "name":"r", "type":"float", "description": "the radius of the circle" }
+				],
+				"returnType": null,
+				"description": "Draws the outline of a circle centered at (x,y) with radius r, using the current line width"
+			},
 			{ "function":"drawLine",
 				"parameters": [
 					{ "name":"x0", "type":"float", "description": "the horizontal position of the line's start point" },

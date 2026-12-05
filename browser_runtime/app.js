@@ -65,6 +65,8 @@ let app = arcamini.app = (function(canvas_id='arcamini_canvas') {
 		},
 		fillRect: (x, y, w, h)=> gfxImpl.fillRect(x, y, w, h),
 		drawRect: (x, y, w, h)=> gfxImpl.drawRect(x, y, w, h),
+		fillCircle: (x, y, r)=> gfxImpl.fillCircle(x, y, r),
+		drawCircle: (x, y, r)=> gfxImpl.drawCircle(x, y, r),
 		drawLine: (x0, y0, x1, y1)=> gfxImpl.drawLine(x0, y0, x1, y1),
 		drawImage: (image, x, y, rot=0, sc=1.0, flip=0)=> gfxImpl.drawImage(image, x, y, rot, sc, flip),
 		fillText: (font, x, y, str, align=0)=> gfxImpl.fillText(x, y, str, font, align),

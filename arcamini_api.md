@@ -79,6 +79,11 @@ Sets the line width for drawLine and drawRect
 #### Parameters:
 - {float} w - the line width. Default is 1.0 pixels
 
+### function blend
+Sets the blend mode. 0 = NONE, 1 = ALPHA (default), 2 = ADD, 4 = MOD, 8 = MUL.
+#### Parameters:
+- {int} mode - blend mode
+
 ### function transform
 Multiplies the current transformation matrix with a new transformation defined by translation (x,y), rotation rot, and uniform scale sc. Transformations are applied in the order: scale, rotate, translate.
 #### Parameters:
@@ -116,6 +121,20 @@ Draws the outline of a rectangle at position (x,y) with width w and height h
 - {float} y - the vertical position of the rectangle's upper left corner
 - {float} w - the width of the rectangle
 - {float} h - the height of the rectangle
+
+### function fillCircle
+Draws a filled circle centered at (x,y) with radius r
+#### Parameters:
+- {float} x - the horizontal position of the circle's center
+- {float} y - the vertical position of the circle's center
+- {float} r - the radius of the circle
+
+### function drawCircle
+Draws the outline of a circle centered at (x,y) with radius r, using the current line width
+#### Parameters:
+- {float} x - the horizontal position of the circle's center
+- {float} y - the vertical position of the circle's center
+- {float} r - the radius of the circle
 
 ### function drawLine
 Draws a line from (x0,y0) to (x1,y1)

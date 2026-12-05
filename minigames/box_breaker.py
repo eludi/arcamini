@@ -3,7 +3,8 @@ from arcamini import window, resource, audio
 
 winX, winY, sc = window.width(), window.height(), window.height()/480
 ball, paddle, bricks, score, state = {"x":0,"y":0,"vx":0,"vy":0}, {"w":80*sc,"h":10*sc,"vx":0}, [], 0, "play"
-hit = resource.createAudio([math.sin(2*math.pi*440*n/44100) for n in range(int(44100*0.05))])
+hitBlk = resource.createAudio([math.sin(2*math.pi*880*n/44100) for n in range(int(44100*0.05))])
+hitPad = resource.createAudio([math.sin(2*math.pi*440*n/44100) for n in range(int(44100*0.05))])
 
 def enter(args):
     global ball, paddle, bricks, score, state
@@ -29,10 +30,10 @@ def update(dt):
     if (paddle["x"]<ball["x"]<paddle["x"]+paddle["w"] and\
         paddle["y"]<ball["y"]+10*sc<paddle["y"]+paddle["h"]):
         ball["vx"] += (paddle["x"]+paddle["w"]/2 - ball["x"])/(paddle["w"]/2) * -120*sc
-        ball["vy"]=-abs(ball["vy"]*1.05); audio.replay(hit)
+        ball["vy"]=-abs(ball["vy"]*1.05); audio.replay(hitPad)
     for b in list(bricks):
         if b[0]<ball["x"]<b[0]+winX//10 and b[1]<ball["y"]<b[1]+20*sc:
-            bricks.remove(b); ball["vy"]*=-1; score+=1; audio.replay(hit)
+            bricks.remove(b); ball["vy"]*=-1; score+=1; audio.replay(hitBlk)
     return True
 
 def draw(g):

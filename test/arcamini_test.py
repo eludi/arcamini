@@ -50,6 +50,8 @@ def draw(gfx):
     gfx.lineWidth(2.0)
     gfx.fillRect(120, 10, 100, 50)
     gfx.drawRect(230, 10, 100, 50)
+    gfx.fillCircle(60, 35, 25)
+    gfx.drawCircle(360, 35, 25)
     gfx.drawLine(0, 0, 100, 100)
     gfx.fillText(font, 20, 120, "Hello", 0)
     gfx.color(0xFFffFFff)

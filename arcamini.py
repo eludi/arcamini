@@ -253,6 +253,8 @@ OP_DRAWLINE   = 9
 OP_DRAWIMAGE  = 10
 OP_FILLTEXT   = 11
 OP_BLEND      = 12
+OP_FILLCIRCLE = 13
+OP_DRAWCIRCLE = 14
 
 class Gfx:
     """arcamini graphics context"""
@@ -301,6 +303,12 @@ class Gfx:
     
     def drawRect(self, x, y, w, h):
         self._emit("ffff", OP_DRAWRECT, x, y, w, h)
+
+    def fillCircle(self, x, y, r):
+        self._emit("fff", OP_FILLCIRCLE, x, y, r)
+
+    def drawCircle(self, x, y, r):
+        self._emit("fff", OP_DRAWCIRCLE, x, y, r)
 
     def drawLine(self, x1, y1, x2, y2):
         self._emit("ffff", OP_DRAWLINE, x1, y1, x2, y2)

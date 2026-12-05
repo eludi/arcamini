@@ -967,6 +967,52 @@ return function (canvas, capacity=500, onDefaultFontReady) {
 		this.drawLine(x2,y2,x1,y2);
 		this.drawLine(x1+lw2,y2-lw2,x1+lw2,y1+lw2);
 	}
+	function circleSegments(r) {
+		let segments = Math.round(2 * Math.PI * r / 3);
+		if(segments < 12) segments = 12;
+		if(segments > 64) segments = 64;
+		return segments;
+	}
+	this.fillCircle = function(x, y, r) {
+		if(r <= 0)
+			return;
+		setTexture(texWhite);
+		const segments = circleSegments(r);
+		const twoPi = Math.PI * 2;
+		// triangle fan: two triangles per 6-vertex quad slot
+		for(let i = 0; i < segments; i += 2) {
+			const a0 = twoPi * i / segments;
+			const a1 = twoPi * (i + 1) / segments;
+			vertex(x, y);
+			vertex(x + r*Math.cos(a0), y + r*Math.sin(a0));
+			vertex(x + r*Math.cos(a1), y + r*Math.sin(a1));
+			if(i + 1 < segments) {
+				const a2 = twoPi * (i + 2) / segments;
+				vertex(x, y);
+				vertex(x + r*Math.cos(a1), y + r*Math.sin(a1));
+				vertex(x + r*Math.cos(a2), y + r*Math.sin(a2));
+			} else {
+				// odd segment count: pad with a zero-area triangle
+				vertex(x, y); vertex(x, y); vertex(x, y);
+			}
+			if(++sz==capacity)
+				this.flush();
+		}
+	}
+	this.drawCircle = function(x, y, r) {
+		if(r <= 0)
+			return;
+		const segments = circleSegments(r);
+		const twoPi = Math.PI * 2;
+		// line loop: one line quad per segment
+		let px = x + r, py = y;
+		for(let i = 1; i <= segments; i++) {
+			const a = twoPi * i / segments;
+			const cx = x + r*Math.cos(a), cy = y + r*Math.sin(a);
+			this.drawLine(px, py, cx, cy);
+			px = cx; py = cy;
+		}
+	}
 	this.drawLine = function(x1,y1, x2,y2) {
 		setTexture(texWhite);
 		const dx = x2-x1, dy=y2-y1, d=Math.sqrt(dx*dx+dy*dy);

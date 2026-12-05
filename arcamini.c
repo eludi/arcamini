@@ -13,6 +13,51 @@
 #include <stdbool.h>
 #include <math.h>
 
+/// number of segments used to approximate a circle: roughly one segment per
+/// 3 pixels of circumference, clamped to [12, 64]
+static int circleSegments(float r) {
+	const float twoPi = 6.283185307179586f;
+	int segments = (int)(twoPi * r / 3.0f + 0.5f);
+	if(segments < 12) segments = 12;
+	if(segments > 64) segments = 64;
+	return segments;
+}
+
+void gfxFillCircle(float x, float y, float r) {
+	if(r <= 0.0f)
+		return;
+	const int segments = circleSegments(r);
+	const float twoPi = 6.283185307179586f;
+	// triangle fan: center vertex plus two rim vertices per triangle
+	float coords[64 * 3 * 2];
+	int n = 0;
+	for(int i = 0; i < segments; i++) {
+		const float a0 = twoPi * (float)i / (float)segments;
+		const float a1 = twoPi * (float)(i + 1) / (float)segments;
+		coords[n++] = x;
+		coords[n++] = y;
+		coords[n++] = x + r * cosf(a0);
+		coords[n++] = y + r * sinf(a0);
+		coords[n++] = x + r * cosf(a1);
+		coords[n++] = y + r * sinf(a1);
+	}
+	gfxFillTriangles((uint32_t)(segments * 3), coords, NULL, 0, NULL);
+}
+
+void gfxDrawCircle(float x, float y, float r) {
+	if(r <= 0.0f)
+		return;
+	const int segments = circleSegments(r);
+	const float twoPi = 6.283185307179586f;
+	float coords[64 * 2];
+	for(int i = 0; i < segments; i++) {
+		const float a = twoPi * (float)i / (float)segments;
+		coords[2*i]   = x + r * cosf(a);
+		coords[2*i+1] = y + r * sinf(a);
+	}
+	gfxDrawLineLoop((uint32_t)segments, coords);
+}
+
 void arcmAudioVolume(uint32_t track, float volume, float fadeTime) {
 	if(fadeTime <= 0.0f) {
 		if(volume>0.0f)
