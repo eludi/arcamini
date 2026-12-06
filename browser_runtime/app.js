@@ -122,6 +122,9 @@ let app = arcamini.app = (function(canvas_id='arcamini_canvas') {
 
 	//--- audio -----------------------------------------------------------
 	window.audio = {
+		sampleRate: function() {
+			return arcamini.audio.sampleRate();
+		},
 		replay: function(sample, volume=1.0, balance=0.0, detune=0.0) {
 			const track = arcamini.audio.replay(sample, volume, balance, detune);
 			return (track === undefined || track === 0xffffffff) ? undefined : track;

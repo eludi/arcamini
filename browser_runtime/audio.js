@@ -87,6 +87,9 @@ function connectSource(source, gain, pan) {
 }
 
 return {
+	sampleRate: function() {
+		return audioCtx.sampleRate;
+	},
 	resume: function() {
 		if(audioCtx.state !== 'running')
 			audioCtx.resume();

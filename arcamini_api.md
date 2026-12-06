@@ -166,6 +166,12 @@ Draws filled text
 ## module audio
 
 audio playback functions
+### function sampleRate
+Returns the sample rate of the audio context
+
+#### Returns:
+- {uint32}
+
 ### function replay
 immediately plays a sample identified by its handle. Returns a track handle that can be used to manipulate the playback
 #### Parameters:

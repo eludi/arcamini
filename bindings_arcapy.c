@@ -244,6 +244,11 @@ static bool py_gfxFillTextAlign(int argc, py_StackRef argv) {
 }
 
 // --- audio bindings ---
+static bool py_AudioSampleRate(int argc, py_StackRef argv) {
+	py_newint(py_retval(), AudioSampleRate());
+	return true;
+}
+
 static bool py_AudioReplay(int argc, py_StackRef argv) {
 	int64_t sample;
 	float vol=1.0f, bal=0.0f, det=0.0f;
@@ -524,6 +529,7 @@ static void bindArcamini() {
 
 	// audio namespace
 	py_Ref audio_ns = py_newmodule("audio");
+	py_bindfunc(audio_ns, "sampleRate", py_AudioSampleRate);
 	py_bindfunc(audio_ns, "replay", py_AudioReplay);
 	py_bindfunc(audio_ns, "volume", py_AudioVolume);
 	py_setdict(arcamini_ns, py_name("audio"), audio_ns);

@@ -496,6 +496,11 @@ static const JSCFunctionListEntry js_gfx_funcs[] = {
 
 // --- Audio bindings ---
 
+static JSValue js_AudioSampleRate(JSContext *ctx, JSValueConst this_val,
+                                  int argc, JSValueConst *argv) {
+    return JS_NewUint32(ctx, AudioSampleRate());
+}
+
 static JSValue js_AudioReplay(JSContext *ctx, JSValueConst this_val,
                               int argc, JSValueConst *argv) {
     uint32_t sample; double vol, bal, det;
@@ -522,6 +527,7 @@ static JSValue js_AudioVolume(JSContext *ctx, JSValueConst this_val,
 }
 
 static const JSCFunctionListEntry js_Audio_funcs[] = {
+    JS_CFUNC_DEF("sampleRate", 0, js_AudioSampleRate),
     JS_CFUNC_DEF("replay", 4, js_AudioReplay),
     JS_CFUNC_DEF("volume", 3, js_AudioVolume),
 };

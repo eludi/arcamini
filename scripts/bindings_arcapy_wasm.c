@@ -267,6 +267,9 @@ static bool py_gfxFillTextAlign(int argc, py_StackRef argv) {
 }
 
 // --- audio bindings ---
+EM_JS(int, js_AudioSampleRate, (), {
+    return window.audio.sampleRate();
+});
 EM_JS(int, js_AudioReplay, (uint32_t sample, float vol, float bal, float det), {
     var track = window.audio.replay(sample, vol, bal, det);
     return (track === undefined) ? -1 : track;
@@ -292,6 +295,11 @@ static bool py_AudioReplay(int argc, py_StackRef argv) {
         py_newnone(py_retval());
     else
         py_newint(py_retval(), track);
+    return true;
+}
+
+static bool py_AudioSampleRate(int argc, py_StackRef argv) {
+    py_newint(py_retval(), js_AudioSampleRate());
     return true;
 }
 
@@ -621,6 +629,7 @@ static void bindArcamini() {
 
     // audio namespace
     py_Ref audio_ns = py_newmodule("audio");
+    py_bindfunc(audio_ns, "sampleRate", py_AudioSampleRate);
     py_bindfunc(audio_ns, "replay", py_AudioReplay);
     py_bindfunc(audio_ns, "volume", py_AudioVolume);
     py_setdict(arcamini_ns, py_name("audio"), audio_ns);

@@ -402,6 +402,11 @@ static const luaL_Reg resource_funcs[] = {
 
 
 // --- Audio Functions ---
+static int lua_AudioSampleRate(lua_State *L) {
+    lua_pushinteger(L, AudioSampleRate());
+    return 1;
+}
+
 static int lua_AudioReplay(lua_State *L) {
     uint32_t sample = (uint32_t)luaL_checkinteger(L, 1);
     float volume = (float)luaL_optnumber(L, 2, 1.0f);
@@ -421,6 +426,7 @@ static int lua_AudioVolume(lua_State *L) {
 }
 
 static const luaL_Reg audio_funcs[] = {
+    {"sampleRate", lua_AudioSampleRate},
     {"replay", lua_AudioReplay},
     {"volume", lua_AudioVolume},
     {NULL, NULL}

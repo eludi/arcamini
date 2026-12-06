@@ -478,6 +478,9 @@ static const luaL_Reg resource_funcs[] = {
 };
 
 // --- Audio Functions ---
+EM_JS(int, js_AudioSampleRate, (), {
+    return window.audio.sampleRate();
+});
 EM_JS(int, js_AudioReplay, (uint32_t sample, float vol, float bal, float det), {
     var track = window.audio.replay(sample, vol, bal, det);
     return (track === undefined) ? -1 : track;
@@ -496,6 +499,11 @@ static int lua_AudioReplay(lua_State *L) {
     return 1;
 }
 
+static int lua_AudioSampleRate(lua_State *L) {
+    lua_pushinteger(L, js_AudioSampleRate());
+    return 1;
+}
+
 static int lua_AudioVolume(lua_State *L) {
     uint32_t track = (uint32_t)luaL_checkinteger(L, 1);
     float volume = (float)luaL_checknumber(L, 2);
@@ -505,6 +513,7 @@ static int lua_AudioVolume(lua_State *L) {
 }
 
 static const luaL_Reg audio_funcs[] = {
+    {"sampleRate", lua_AudioSampleRate},
     {"replay", lua_AudioReplay},
     {"volume", lua_AudioVolume},
     {NULL, NULL}

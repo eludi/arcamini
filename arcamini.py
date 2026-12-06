@@ -108,6 +108,10 @@ window.switchScene = _switchScene
 
 #--- audio API ---
 audio = types.SimpleNamespace()
+#extern uint32_t AudioSampleRate();
+_lib.AudioSampleRate.argtypes = []
+_lib.AudioSampleRate.restype = c_uint
+audio.sampleRate = lambda: _lib.AudioSampleRate()
 #extern uint32_t AudioReplay(uint32_t sample, float volume, float balance, float detune);
 _lib.AudioReplay.argtypes = [c_uint, c_float, c_float, c_float]
 _lib.AudioReplay.restype = c_uint

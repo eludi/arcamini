@@ -213,6 +213,11 @@
 		"module":"audio",
 		"description": "audio playback functions",
 		"functions": [
+			{ "function": "sampleRate",
+				"parameters": [ ],
+				"returnType": "uint32",
+				"description": "Returns the sample rate of the audio context"
+			},
 			{ "function":"replay",
 				"parameters": [
 					{ "name":"sample", "type":"uint32", "description":"the audio sample resource handle" },
