@@ -42,22 +42,22 @@ Called when leaving a scene before switching to another scene or shutting down t
 ## module window
 
 functions to query and manipulate the application window
-### function width
+### function getWidth
 Returns the current window width in pixels
 
 #### Returns:
 - {int}
 
-### function height
+### function getHeight
 Returns the current window height in pixels
 
 #### Returns:
 - {int}
 
-### function color
+### function setColor
 Sets the window background color
 #### Parameters:
-- {uint32} color - window background color. Usually a hex value like 0xRRGGBBAA.
+- {uint32} color - window background color. All colors are 32bit unsigned values in 0xRRGGBBAA format.
 
 ### function switchScene
 Switches to another script as event handler. Calls leave() on the current scene before switching and enter(args) on the new scene. This is useful for organizing an app/game in separate scenes or screens.
@@ -69,22 +69,22 @@ Switches to another script as event handler. Calls leave() on the current scene 
 ## module gfx
 
 2D graphics context passed to the draw() callback
-### function color
+### function setColor
 Sets the draw color
 #### Parameters:
-- {uint32} color - the draw color. Usually a hex value like 0xRRGGBBAA.
+- {uint32} color - the current stroke and fill color. All colors are 32bit unsigned values in 0xRRGGBBAA format.
 
-### function lineWidth
+### function setLineWidth
 Sets the line width for drawLine and drawRect
 #### Parameters:
 - {float} w - the line width. Default is 1.0 pixels
 
-### function blend
+### function setBlend
 Sets the blend mode. 0 = NONE, 1 = ALPHA (default), 2 = ADD, 4 = MOD, 8 = MUL.
 #### Parameters:
 - {int} mode - blend mode
 
-### function transform
+### function translateRotateScale
 Multiplies the current transformation matrix with a new transformation defined by translation (x,y), rotation rot, and uniform scale sc. Transformations are applied in the order: scale, rotate, translate.
 #### Parameters:
 - {float} x - the translation in horizontal direction
@@ -93,7 +93,7 @@ Multiplies the current transformation matrix with a new transformation defined b
 - {float} sc (default: 1.0) - the uniform scale factor
 
 ### function save
-Pushes the current graphics state (transformation matrix, color, line width) onto a stack. Up to 7 states can be stacked.
+Pushes the current graphics state (transformation, color, line width, blend mode) onto a stack. Up to 7 states can be stacked.
 
 ### function restore
 restores a previously saved graphics state from the stack
@@ -114,7 +114,7 @@ Draws a filled rectangle at position (x,y) with width w and height h
 - {float} w - the width of the rectangle
 - {float} h - the height of the rectangle
 
-### function drawRect
+### function strokeRect
 Draws the outline of a rectangle at position (x,y) with width w and height h
 #### Parameters:
 - {float} x - the horizontal position of the rectangle's upper left corner
@@ -129,14 +129,14 @@ Draws a filled circle centered at (x,y) with radius r
 - {float} y - the vertical position of the circle's center
 - {float} r - the radius of the circle
 
-### function drawCircle
+### function strokeCircle
 Draws the outline of a circle centered at (x,y) with radius r, using the current line width
 #### Parameters:
 - {float} x - the horizontal position of the circle's center
 - {float} y - the vertical position of the circle's center
 - {float} r - the radius of the circle
 
-### function drawLine
+### function strokeLine
 Draws a line from (x0,y0) to (x1,y1)
 #### Parameters:
 - {float} x0 - the horizontal position of the line's start point
@@ -144,8 +144,8 @@ Draws a line from (x0,y0) to (x1,y1)
 - {float} x1 - the horizontal position of the line's end point
 - {float} y1 - the vertical position of the line's end point
 
-### function drawImage
-Draws an image
+### function renderImage
+Draws an image. Coordinates, rotation, and scale refer to the center defined at load or creation time.
 #### Parameters:
 - {uint32} image - the image resource handle
 - {float} x - the horizontal position of the image
@@ -154,8 +154,8 @@ Draws an image
 - {float} sc (default: 1.0) - the scale factor of the image
 - {int} flip (default: 0) - the flip mode of the image. 0 = no flip, 1 = horizontal flip, 2 = vertical flip, 3 = both flip
 
-### function fillText
-Draws filled text
+### function renderText
+Draws text
 #### Parameters:
 - {uint32} font - the font resource handle. Use 0 for built-in 12x16 font
 - {float} x - the horizontal position of the text
@@ -193,7 +193,7 @@ sets the volume level of a currently playing track. Set to 0.0 to stop the track
 ## module resource
 
 functions to load and create images, audio samples and fonts
-### function getImage
+### function loadImage
 loads an image from the app's directory. Supported image formats are PNG, JPEG, and SVG. Returns image handle or 0 if the image could not be found or loaded
 #### Parameters:
 - {string} name - the image file name relative to the app's root directory
@@ -229,7 +229,7 @@ creates an SVG image from an SVG string. Returns image handle or 0 if the image 
 #### Returns:
 - {uint32}
 
-### function getTileImage
+### function createTileImage
 creates a sub-image from an existing image. Returns handle of the sub-image or 0 if the sub-image could not be created.
 #### Parameters:
 - {uint32} image - the handle of the parent image
@@ -243,7 +243,7 @@ creates a sub-image from an existing image. Returns handle of the sub-image or 0
 #### Returns:
 - {uint32}
 
-### function getTileGrid
+### function createTileGrid
 creates multiple tile images an existing image. The image is divided into tilesX x tilesY tiles, optionally with a border of borderW pixels between the tiles. Returns handle of the first tile or 0 if the tile images could not be created.
 #### Parameters:
 - {uint32} image - the handle of the parent image
@@ -254,7 +254,7 @@ creates multiple tile images an existing image. The image is divided into tilesX
 #### Returns:
 - {uint32}
 
-### function getAudio
+### function loadAudio
 loads an audio sample from the app's directory. Returns audio sample handle or 0 if the sample could not be found or loaded
 #### Parameters:
 - {string} name - the audio file name relative to the app's root directory
@@ -271,7 +271,7 @@ creates an audio sample from raw PCM data. Returns audio sample handle or 0 if t
 #### Returns:
 - {uint32}
 
-### function getFont
+### function loadFont
 loads a font from the app's directory at the specified size. Supported font formats are TTF or image formats. In the latter case, it is assumed that the image contains a grid of 16x16 glyphs. Returns font handle or 0 if the font could not be found or loaded.
 #### Parameters:
 - {string} name - the font file name

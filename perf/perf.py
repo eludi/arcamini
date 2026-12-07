@@ -1,7 +1,7 @@
 import random, math
 from arcamini import resource, window
 
-window.color(0x224466ff)
+window.setColor(0x224466ff)
 numObj = 200
 objCounts = [100, 200, 400, 500, 1000, 2000, 4000, 8000, 16000, 32000]
 
@@ -15,7 +15,7 @@ frames = 0
 fps = ''
 now = 0
 
-sprites = resource.getTileGrid(resource.getImage('flags.png', 1, 0.5, 0.5), 6, 5, 2)
+sprites = resource.createTileGrid(resource.loadImage('flags.png', 1, 0.5, 0.5), 6, 5, 2)
 
 LINE_SIZE = 24
 
@@ -45,8 +45,8 @@ class Sprite:
         self.id = seed
 
     def draw(self, gfx):
-        gfx.color(self.color)
-        gfx.drawImage(self.image, self.x, self.y, self.rot)
+        gfx.setColor(self.color)
+        gfx.renderImage(self.image, self.x, self.y, self.rot)
 
 objs = []
 
@@ -83,14 +83,14 @@ def update(deltaT):
 
         if (obj.id + frames) % 15 == 0:
             r = 48 * 1.41
-            if obj.x > window.width() + r:
+            if obj.x > window.getWidth() + r:
                 obj.x = -r
             elif obj.x < -r:
-                obj.x = window.width() + r
-            if obj.y > window.height() + r:
+                obj.x = window.getWidth() + r
+            if obj.y > window.getHeight() + r:
                 obj.y = -r
             elif obj.y < -r:
-                obj.y = window.height() + r
+                obj.y = window.getHeight() + r
 
     counter += 1
     frames += 1
@@ -105,19 +105,19 @@ def draw(gfx):
         objs[i].draw(gfx)
 
     # overlay:
-    gfx.color(0x7f)
+    gfx.setColor(0x7f)
     gfx.fillRect(0, 97, 115, len(objCounts) * LINE_SIZE)
     for i, count in enumerate(objCounts):
-        gfx.color(0xFFFFFFFF if count == numObj else 0xFFFFFF7F)
-        gfx.fillText(0, 0, 100 + i * LINE_SIZE, count)
+        gfx.setColor(0xFFFFFFFF if count == numObj else 0xFFFFFF7F)
+        gfx.renderText(0, 0, 100 + i * LINE_SIZE, count)
 
-    gfx.color(0x7f)
-    gfx.fillRect(0, window.height() - LINE_SIZE - 2, window.width(), LINE_SIZE + 2)
-    gfx.color(0xFFFFFFFF)
-    gfx.fillText(0, 0, window.height() - 20, "arcapy graphics performance test")
-    gfx.color(0xFF5555FF)
-    gfx.fillText(0, window.width() - 60, window.height() - 20, fps)
+    gfx.setColor(0x7f)
+    gfx.fillRect(0, window.getHeight() - LINE_SIZE - 2, window.getWidth(), LINE_SIZE + 2)
+    gfx.setColor(0xFFFFFFFF)
+    gfx.renderText(0, 0, window.getHeight() - 20, "arcapy graphics performance test")
+    gfx.setColor(0xFF5555FF)
+    gfx.renderText(0, window.getWidth() - 60, window.getHeight() - 20, fps)
 
 for i in range(objCounts[-1]):
-    objs.append(Sprite(i, window.width(), window.height(), 16, 64))
+    objs.append(Sprite(i, window.getWidth(), window.getHeight(), 16, 64))
 adjustNumObj(numObj)

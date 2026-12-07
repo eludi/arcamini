@@ -34,7 +34,7 @@ end
 
 -- Lifecycle callbacks
 function enter(args)
-    window.color(0x000000FF) -- Set background color
+    window.setColor(0x000000FF) -- Set background color
     switchScene(require(args.scene or "menu"), args)
 end
 

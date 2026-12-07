@@ -1,4 +1,4 @@
-window.color(0x224466ff);
+window.setColor(0x224466ff);
 var numObj = 200;
 const objCounts = [ 100, 200, 400, 500, 1000, 2000, 4000, 8000, 16000, 32000 ];
 
@@ -10,7 +10,7 @@ function randi(lo, hi) {
 
 var counter = 0, frames=0;
 var fps = '', now=0;
-const sprites = resource.getTileGrid(resource.getImage('flags.png', 1, 0.5, 0.5), 6,5,2);
+const sprites = resource.createTileGrid(resource.loadImage('flags.png', 1, 0.5, 0.5), 6,5,2);
 
 const LINE_SIZE = 24;
 
@@ -39,8 +39,8 @@ function Sprite(seed, winSzX, winSzY, szMin, szMax) {
 	this.id = seed;
 
 	this.draw = function(gfx) {
-		gfx.color(this.color);
-		gfx.drawImage(this.image, this.x, this.y, this.rot);
+		gfx.setColor(this.color);
+		gfx.renderImage(this.image, this.x, this.y, this.rot);
 
 	}
 }
@@ -86,14 +86,14 @@ export function update(deltaT) {
 
 		if((obj.id+frames)%15 == 0) {
 			const r = 48*1.41;
-			if(obj.x>window.width()+r)
+			if(obj.x>window.getWidth()+r)
 				obj.x = -r;
 			else if(obj.x<-r)
-				obj.x = window.width()+r;
-			if(obj.y>window.height()+r)
+				obj.x = window.getWidth()+r;
+			if(obj.y>window.getHeight()+r)
 				obj.y = -r;
 			else if(obj.y<-r)
-				obj.y = window.height()+r;
+				obj.y = window.getHeight()+r;
 		}
 	}
 
@@ -111,21 +111,21 @@ export function draw(gfx) {
 		objs[i].draw(gfx);
 
 	// overlay:
-	gfx.color(0x7f);
+	gfx.setColor(0x7f);
 	gfx.fillRect(0, 97, 115, objCounts.length*LINE_SIZE);
 	for(var i=0; i<objCounts.length; ++i) {
-		gfx.color(objCounts[i]==numObj ? 0xFFffFFff : 0xFFffFF7f)
-		gfx.fillText(0, 0,100+i*LINE_SIZE, objCounts[i]);
+		gfx.setColor(objCounts[i]==numObj ? 0xFFffFFff : 0xFFffFF7f)
+		gfx.renderText(0, 0,100+i*LINE_SIZE, objCounts[i]);
 	}
 
-	gfx.color(0x7f);
-	gfx.fillRect(0, window.height()-LINE_SIZE-2, window.width(), LINE_SIZE+2);
-	gfx.color(0xFFffFFff);
-	gfx.fillText(0, 0,window.height()-20, "arcaqjs graphics performance test");
-	gfx.color(0xFF5555FF);
-	gfx.fillText(0, window.width()-60, window.height()-20, fps);
+	gfx.setColor(0x7f);
+	gfx.fillRect(0, window.getHeight()-LINE_SIZE-2, window.getWidth(), LINE_SIZE+2);
+	gfx.setColor(0xFFffFFff);
+	gfx.renderText(0, 0,window.getHeight()-20, "arcaqjs graphics performance test");
+	gfx.setColor(0xFF5555FF);
+	gfx.renderText(0, window.getWidth()-60, window.getHeight()-20, fps);
 }
 
 for(let i=0, end=objCounts[objCounts.length-1]; i<end; ++i)
-	objs.push(new Sprite(i, window.width(), window.height(), 16, 64));
+	objs.push(new Sprite(i, window.getWidth(), window.getHeight(), 16, 64));
 adjustNumObj(numObj);

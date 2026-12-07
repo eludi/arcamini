@@ -3,7 +3,7 @@ local function erroneous()
 end
 
 function enter(args)
-	window.color(0x0055aaff)
+	window.setColor(0x0055aaff)
 	print('enter called, args:', args)
 	if math.random() < 0.5 then
 		erroneous()
@@ -16,7 +16,7 @@ function update(deltaT)
 		if math.random() < 0.5 then
 			erroneous()
 		else
-			window.color(nil)
+			window.setColor(nil)
 		end
 	end
 	return true

@@ -22,7 +22,7 @@ function fillCircle(gfx, x, y, radius) {
         img = resource.createSVGImage(svg, 1, 0.5, 0.5);
         circleCache[radius] = img;
     }
-    gfx.drawImage(img, x, y, radius);
+    gfx.renderImage(img, x, y, radius);
 }
 
 function randFreq(base, low, high) {
@@ -90,7 +90,7 @@ class GameObject {
     }
     draw(gfx) {
         if (this.type === 0) return;
-        gfx.color(this.color);
+        gfx.setColor(this.color);
         fillCircle(gfx, ox + this.x, oy + this.y, this.radius);
     }
     move(x, y) {
@@ -195,13 +195,13 @@ const Game = {
         if (args && args.players) {
             numPlayers = Number(args.players) || 1;
         }
-        const winSzX = window.width();
-        const winSzY = window.height();
+        const winSzX = window.getWidth();
+        const winSzY = window.getHeight();
         vpSz = Math.min(winSzX, winSzY);
         ox = (winSzX - vpSz) / 2;
         oy = (winSzY - vpSz) / 2;
         sc = vpSz / 30;
-        title = resource.getImage("BALLATTAX.svg", vpSz/512, 0.5, 1);
+        title = resource.loadImage("BALLATTAX.svg", vpSz/512, 0.5, 1);
         highScore = loadHighscore();
         Game.over(true);
     },
@@ -265,13 +265,13 @@ const Game = {
         return true;
     },
     draw(gfx) {
-        gfx.color(bgColor);
+        gfx.setColor(bgColor);
         gfx.fillRect(ox, oy, vpSz, vpSz);
-        gfx.color(0xFFffFF55);
-        gfx.drawImage(title, ox + vpSz / 2, oy + vpSz);
-        gfx.color(0xFFffFF55);
+        gfx.setColor(0xFFffFF55);
+        gfx.renderImage(title, ox + vpSz / 2, oy + vpSz);
+        gfx.setColor(0xFFffFF55);
         drawFancyNumber(gfx, ox + vpSz * 0.333 - 2.5 * sc, oy + 2 * sc, sc, highScore);
-        gfx.color(0xFFffFFaa);
+        gfx.setColor(0xFFffFFaa);
         drawFancyNumber(gfx, ox + vpSz * 0.667 - 2.5 * sc, oy + 2 * sc, sc, score);
         for (const obj of objs) {
             obj.draw(gfx);

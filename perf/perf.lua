@@ -1,6 +1,6 @@
 -- arcualua port of arcaqjs graphics performance test
 
-window.color(0x224466ff)
+window.setColor(0x224466ff)
 local numObj = 200
 local objCounts = { 100, 200, 400, 500, 1000, 2000, 4000, 8000, 16000, 32000 }
 local numComponents = 12
@@ -20,7 +20,7 @@ local function randi(lo, hi)
 end
 
 -- load image and quads
-local sprites = resource.getTileGrid(resource.getImage('flags.png', 1, 0.5, 0.5), 6,5,2)
+local sprites = resource.createTileGrid(resource.loadImage('flags.png', 1, 0.5, 0.5), 6,5,2)
 
 -- Sprite class
 local Sprite = {}
@@ -57,8 +57,8 @@ function Sprite:new(seed, winW, winH, szMin, szMax)
 end
 
 function Sprite:draw(gfx)
-    gfx.color(self.color)
-    gfx.drawImage(self.image, self.x, self.y, self.rot)
+    gfx.setColor(self.color)
+    gfx.renderImage(self.image, self.x, self.y, self.rot)
 end
 
 -- adjust object count
@@ -95,7 +95,7 @@ end
 -- update loop
 function update(dt)
     now = now + dt
-    local winW, winH = window.width(), window.height()
+    local winW, winH = window.getWidth(), window.getHeight()
 
     for i=1,numObj do
         local obj = objs[i]
@@ -135,34 +135,34 @@ function draw(gfx)
     end
 
     -- overlay background
-    gfx.color(0x7f7f7f7f)
+    gfx.setColor(0x7f7f7f7f)
     gfx.fillRect(0, 97, 115, #objCounts*LINE_SIZE)
 
     -- obj counts list
     for i,count in ipairs(objCounts) do
         if count == numObj then
-            gfx.color(0xFFFFFFFF)
+            gfx.setColor(0xFFFFFFFF)
         else
-            gfx.color(0xFFFF7F7F)
+            gfx.setColor(0xFFFF7F7F)
         end
-        gfx.fillText(0, 0, 100 + (i-1)*LINE_SIZE, tostring(count))
+        gfx.renderText(0, 0, 100 + (i-1)*LINE_SIZE, tostring(count))
     end
 
     -- bottom bar
-    local winW, winH = window.width(), window.height()
-    gfx.color(0x7f7f7f7f)
+    local winW, winH = window.getWidth(), window.getHeight()
+    gfx.setColor(0x7f7f7f7f)
     gfx.fillRect(0, winH - LINE_SIZE - 2, winW, LINE_SIZE + 2)
 
-    gfx.color(0xFFFFFFFF)
-    gfx.fillText(0, 0, winH - 20, "arcalua graphics performance test")
+    gfx.setColor(0xFFFFFFFF)
+    gfx.renderText(0, 0, winH - 20, "arcalua graphics performance test")
 
-    gfx.color(0xFF5555FF)
-    gfx.fillText(0, winW - 60, winH - 20, fps)
+    gfx.setColor(0xFF5555FF)
+    gfx.renderText(0, winW - 60, winH - 20, fps)
 end
 
 function enter(args)
     math.randomseed(os.time())
-    local winW, winH = window.width(), window.height()
+    local winW, winH = window.getWidth(), window.getHeight()
     for i=1,objCounts[#objCounts] do
         table.insert(objs, Sprite:new(i, winW, winH, 16, 64))
     end

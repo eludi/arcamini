@@ -264,7 +264,7 @@ static JSValue js_WindowHeight(JSContext *ctx, JSValueConst this_val, int argc, 
 static JSValue js_WindowClearColor(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     uint32_t color = 0;
     if (JS_ToUint32(ctx, &color, argv[0]) || color == 0)
-        return JS_ThrowTypeError(ctx, "window.color(value) expects a non-zero integer color value");
+        return JS_ThrowTypeError(ctx, "window.setColor(value) expects a non-zero integer color value");
     WindowClearColor(color);
     return JS_UNDEFINED;
 }
@@ -325,9 +325,9 @@ static JSValue js_WindowSwitchScene(JSContext *ctx, JSValueConst this_val, int a
 
 static const JSCFunctionListEntry js_Window_funcs[] = {
     JS_CFUNC_DEF("title", 1, js_WindowTitle),
-    JS_CFUNC_DEF("width", 0, js_WindowWidth),
-    JS_CFUNC_DEF("height", 0, js_WindowHeight),
-    JS_CFUNC_DEF("color", 1, js_WindowClearColor),
+    JS_CFUNC_DEF("getWidth", 0, js_WindowWidth),
+    JS_CFUNC_DEF("getHeight", 0, js_WindowHeight),
+    JS_CFUNC_DEF("setColor", 1, js_WindowClearColor),
     JS_CFUNC_DEF("switchScene", 1, js_WindowSwitchScene),
 };
 
@@ -338,7 +338,7 @@ static JSValue gfx_ns;
 static JSValue js_gfxColor(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     uint32_t c;
     if (JS_ToUint32(ctx, &c, argv[0]))
-        return JS_ThrowTypeError(ctx, "gfx.color expects integer color");
+        return JS_ThrowTypeError(ctx, "gfx.setColor expects integer color");
     gfxColor(c);
     return JS_UNDEFINED;
 }
@@ -346,7 +346,7 @@ static JSValue js_gfxColor(JSContext *ctx, JSValueConst this_val, int argc, JSVa
 static JSValue js_gfxLineWidth(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     double w;
     if (JS_ToFloat64(ctx, &w, argv[0]))
-        return JS_ThrowTypeError(ctx, "gfx.lineWidth expects number");
+        return JS_ThrowTypeError(ctx, "gfx.setLineWidth expects number");
     gfxLineWidth((float)w);
     return JS_UNDEFINED;
 }
@@ -354,7 +354,7 @@ static JSValue js_gfxLineWidth(JSContext *ctx, JSValueConst this_val, int argc, 
 static JSValue js_gfxBlend(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     int32_t mode;
     if (JS_ToInt32(ctx, &mode, argv[0]))
-        return JS_ThrowTypeError(ctx, "gfx.blend expects integer mode");
+        return JS_ThrowTypeError(ctx, "gfx.setBlend expects integer mode");
     gfxBlend(mode);
     return JS_UNDEFINED;
 }
@@ -365,7 +365,7 @@ static JSValue js_gfxTransform(JSContext *ctx, JSValueConst this_val, int argc, 
         JS_ToFloat64(ctx, &y, argv[1]) ||
         JS_ToFloat64Default(ctx, &rot, argv[2], 0.0) ||
         JS_ToFloat64Default(ctx, &sc, argv[3], 1.0))
-        return JS_ThrowTypeError(ctx, "gfx.transform expects 4 numbers");
+        return JS_ThrowTypeError(ctx, "gfx.translateRotateScale expects 4 numbers");
     gfxTransform((float)x,(float)y,(float)rot,(float)sc);
     return JS_UNDEFINED;
 }
@@ -399,7 +399,7 @@ static JSValue js_gfxDrawRect(JSContext *ctx, JSValueConst this_val, int argc, J
         JS_ToFloat64(ctx, &y, argv[1]) ||
         JS_ToFloat64(ctx, &w, argv[2]) ||
         JS_ToFloat64(ctx, &h, argv[3]))
-        return JS_ThrowTypeError(ctx, "gfx.drawRect expects 4 numbers");
+        return JS_ThrowTypeError(ctx, "gfx.strokeRect expects 4 numbers");
     gfxDrawRect((float)x,(float)y,(float)w,(float)h);
     return JS_UNDEFINED;
 }
@@ -430,7 +430,7 @@ static JSValue js_gfxDrawCircle(JSContext *ctx, JSValueConst this_val, int argc,
     if (JS_ToFloat64(ctx, &x, argv[0]) ||
         JS_ToFloat64(ctx, &y, argv[1]) ||
         JS_ToFloat64(ctx, &r, argv[2]))
-        return JS_ThrowTypeError(ctx, "gfx.drawCircle expects 3 numbers");
+        return JS_ThrowTypeError(ctx, "gfx.strokeCircle expects 3 numbers");
     gfxDrawCircle((float)x,(float)y,(float)r);
     return JS_UNDEFINED;
 }
@@ -441,7 +441,7 @@ static JSValue js_gfxDrawLine(JSContext *ctx, JSValueConst this_val, int argc, J
         JS_ToFloat64(ctx, &y0, argv[1]) ||
         JS_ToFloat64(ctx, &x1, argv[2]) ||
         JS_ToFloat64(ctx, &y1, argv[3]))
-        return JS_ThrowTypeError(ctx, "gfx.drawLine expects 4 numbers");
+        return JS_ThrowTypeError(ctx, "gfx.strokeLine expects 4 numbers");
     gfxDrawLine((float)x0,(float)y0,(float)x1,(float)y1);
     return JS_UNDEFINED;
 }
@@ -454,7 +454,7 @@ static JSValue js_gfxDrawImage(JSContext *ctx, JSValueConst this_val, int argc, 
         JS_ToFloat64Default(ctx, &rot, argv[3], 0.0) ||
         JS_ToFloat64Default(ctx, &sc, argv[4], 1.0) ||
         JS_ToInt32Default(ctx, &flip, argv[5], 0))
-        return JS_ThrowTypeError(ctx, "gfx.drawImage expects (uint32, number, number, [number, number, int])");
+        return JS_ThrowTypeError(ctx, "gfx.renderImage expects (uint32, number, number, [number, number, int])");
     //printf("gfx.drawImage(%u, %.1f, %.1f, %.1f, %.1f, %i)\n", img, x,y,rot,sc,flip);
     gfxDrawImage(img,(float)x,(float)y,(float)rot,(float)sc,flip);
     return JS_UNDEFINED;
@@ -469,7 +469,7 @@ static JSValue js_gfxFillTextAlign(JSContext *ctx, JSValueConst this_val, int ar
         JS_ToFloat64(ctx, &y, argv[2]) ||
         JS_ToInt32Default(ctx, &align, argv[4], 0)) {
         if (str) JS_FreeCString(ctx, str);
-        return JS_ThrowTypeError(ctx, "gfx.fillText expects (uint32, number, number, string, [int])");
+        return JS_ThrowTypeError(ctx, "gfx.renderText expects (uint32, number, number, string, [int])");
     }
     gfxFillTextAlign(font,(float)x,(float)y,str,align);
     JS_FreeCString(ctx, str);
@@ -477,20 +477,20 @@ static JSValue js_gfxFillTextAlign(JSContext *ctx, JSValueConst this_val, int ar
 }
 
 static const JSCFunctionListEntry js_gfx_funcs[] = {
-    JS_CFUNC_DEF("color", 1, js_gfxColor),
-    JS_CFUNC_DEF("lineWidth", 1, js_gfxLineWidth),
-    JS_CFUNC_DEF("blend", 1, js_gfxBlend),
-    JS_CFUNC_DEF("transform", 4, js_gfxTransform),
+    JS_CFUNC_DEF("setColor", 1, js_gfxColor),
+    JS_CFUNC_DEF("setLineWidth", 1, js_gfxLineWidth),
+    JS_CFUNC_DEF("setBlend", 1, js_gfxBlend),
+    JS_CFUNC_DEF("translateRotateScale", 4, js_gfxTransform),
     JS_CFUNC_DEF("save", 0, js_gfxStateSave),
     JS_CFUNC_DEF("restore", 0, js_gfxStateRestore),
     JS_CFUNC_DEF("clipRect", 4, js_gfxClipRect),
-    JS_CFUNC_DEF("drawRect", 4, js_gfxDrawRect),
+    JS_CFUNC_DEF("strokeRect", 4, js_gfxDrawRect),
     JS_CFUNC_DEF("fillRect", 4, js_gfxFillRect),
     JS_CFUNC_DEF("fillCircle", 3, js_gfxFillCircle),
-    JS_CFUNC_DEF("drawCircle", 3, js_gfxDrawCircle),
-    JS_CFUNC_DEF("drawLine", 4, js_gfxDrawLine),
-    JS_CFUNC_DEF("drawImage", 6, js_gfxDrawImage),
-    JS_CFUNC_DEF("fillText", 5, js_gfxFillTextAlign),
+    JS_CFUNC_DEF("strokeCircle", 3, js_gfxDrawCircle),
+    JS_CFUNC_DEF("strokeLine", 4, js_gfxDrawLine),
+    JS_CFUNC_DEF("renderImage", 6, js_gfxDrawImage),
+    JS_CFUNC_DEF("renderText", 5, js_gfxFillTextAlign),
 };
 
 
@@ -543,7 +543,7 @@ static JSValue js_ResourceGetImage(JSContext *ctx, JSValueConst this_val, int ar
         || JS_ToFloat64Default(ctx, &centerY, argv[3], 0.0)
         || JS_ToInt32Default(ctx, &filtering, argv[4], 1)) {
         if (name) JS_FreeCString(ctx, name);
-        return JS_ThrowTypeError(ctx, "resource.getImage expects (string[, number, number, number, int])");
+        return JS_ThrowTypeError(ctx, "resource.loadImage expects (string[, number, number, number, int])");
     }
     size_t handle = arcmResourceGetImage(name, (float)scale, centerX, centerY, filtering);
     JS_FreeCString(ctx, name);
@@ -601,7 +601,7 @@ static JSValue js_ResourceGetTileImage(JSContext *ctx, JSValueConst this_val, in
         || JS_ToInt32(ctx, &height, argv[4])
         || JS_ToFloat64Default(ctx, &centerX, argv[5], 0.0)
         || JS_ToFloat64Default(ctx, &centerY, argv[6], 0.0)) {
-        return JS_ThrowTypeError(ctx, "resource.getTileImage expects (uint32, int, int, int, int[, float, float])");
+        return JS_ThrowTypeError(ctx, "resource.createTileImage expects (uint32, int, int, int, int[, float, float])");
     }
     uint32_t handle = arcmResourceGetTileImage(parent, x, y, width, height, centerX, centerY);
     return JS_NewUint32(ctx, handle);
@@ -613,7 +613,7 @@ static JSValue js_ResourceGetTileGrid(JSContext *ctx, JSValueConst this_val, int
         || JS_ToUint32(ctx, &tilesX, argv[1])
         || JS_ToUint32Default(ctx, &tilesY, argv[2], 1)
         || JS_ToUint32Default(ctx, &borderW, argv[3], 0)) {
-        return JS_ThrowTypeError(ctx, "resource.getTileGrid expects (uint32, uint32[, uint32, uint32])");
+        return JS_ThrowTypeError(ctx, "resource.createTileGrid expects (uint32, uint32[, uint32, uint32])");
     }
     uint32_t handle = gfxImageTileGrid(img, tilesX, tilesY, borderW);
     return JS_NewUint32(ctx, handle);
@@ -622,7 +622,7 @@ static JSValue js_ResourceGetTileGrid(JSContext *ctx, JSValueConst this_val, int
 static JSValue js_ResourceGetAudio(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     const char* name = JS_ToCString(ctx, argv[0]);
     if (!name)
-        return JS_ThrowTypeError(ctx, "resource.getAudio expects string");
+        return JS_ThrowTypeError(ctx, "resource.loadAudio expects string");
     size_t handle = ResourceGetAudio(name);
     JS_FreeCString(ctx, name);
     return JS_NewUint32(ctx, (uint32_t)handle);
@@ -669,7 +669,7 @@ static JSValue js_ResourceGetFont(JSContext *ctx, JSValueConst this_val, int arg
     uint32_t fontSize;
     if (!name || JS_ToUint32(ctx, &fontSize, argv[1])) {
         if (name) JS_FreeCString(ctx, name);
-        return JS_ThrowTypeError(ctx, "resource.getFont expects (string, uint32)");
+        return JS_ThrowTypeError(ctx, "resource.loadFont expects (string, uint32)");
     }
     size_t handle = ResourceGetFont(name, fontSize);
     JS_FreeCString(ctx, name);
@@ -757,14 +757,14 @@ static JSValue js_ResourceSetStorageItem(JSContext *ctx, JSValueConst this_val, 
 }
 
 static const JSCFunctionListEntry js_Resource_funcs[] = {
-    JS_CFUNC_DEF("getImage", 5, js_ResourceGetImage),
+    JS_CFUNC_DEF("loadImage", 5, js_ResourceGetImage),
     JS_CFUNC_DEF("createSVGImage", 4, js_ResourceCreateSVGImage),
     JS_CFUNC_DEF("createImage", 6, js_ResourceCreateImage),
-    JS_CFUNC_DEF("getTileImage", 7, js_ResourceGetTileImage),
-    JS_CFUNC_DEF("getTileGrid", 4, js_ResourceGetTileGrid),
-    JS_CFUNC_DEF("getAudio", 1, js_ResourceGetAudio),
+    JS_CFUNC_DEF("createTileImage", 7, js_ResourceGetTileImage),
+    JS_CFUNC_DEF("createTileGrid", 4, js_ResourceGetTileGrid),
+    JS_CFUNC_DEF("loadAudio", 1, js_ResourceGetAudio),
     JS_CFUNC_DEF("createAudio", 4, js_ResourceCreateAudio),
-    JS_CFUNC_DEF("getFont", 2, js_ResourceGetFont),
+    JS_CFUNC_DEF("loadFont", 2, js_ResourceGetFont),
     JS_CFUNC_DEF("queryImage", 2, js_ResourceQueryImage),
     JS_CFUNC_DEF("queryAudio", 2, js_ResourceQueryAudio),
     JS_CFUNC_DEF("queryFont", 3, js_ResourceQueryFont),

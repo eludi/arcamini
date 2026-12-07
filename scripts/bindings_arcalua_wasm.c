@@ -7,7 +7,7 @@
 // there is no WASM build of them, so they can't be reused here).
 //
 // Any error -- a Lua-level error (caught by lua_pcall) or a JS exception
-// thrown by an engine call (e.g. window.color(0)) -- is reported via
+// thrown by an engine call (e.g. window.setColor(0)) -- is reported via
 // js_ReportError, which both surfaces it through app.js's reportError() and
 // re-throws in JS. That throw unwinds naturally through the WASM call stack
 // back to whichever JS code invoked the WASM export (app.js's luaDriver
@@ -41,9 +41,9 @@ static void handleException(lua_State *L) {
 }
 
 // --- Window Functions ---
-EM_JS(int, js_WindowWidth, (), { return window.width(); });
-EM_JS(int, js_WindowHeight, (), { return window.height(); });
-EM_JS(void, js_WindowClearColor, (uint32_t color), { window.color(color); });
+EM_JS(int, js_WindowWidth, (), { return window.getWidth(); });
+EM_JS(int, js_WindowHeight, (), { return window.getHeight(); });
+EM_JS(void, js_WindowClearColor, (uint32_t color), { window.setColor(color); });
 EM_JS(void, js_WindowSwitchScene, (const char* fname, const char** args, int argc), {
     var arr = [];
     for(var i=0; i<argc; ++i)
@@ -88,31 +88,31 @@ static int lua_WindowSwitchScene(lua_State *L) {
 }
 
 static const luaL_Reg window_funcs[] = {
-    {"width", lua_WindowWidth},
-    {"height", lua_WindowHeight},
-    {"color", lua_WindowClearColor},
+    {"getWidth", lua_WindowWidth},
+    {"getHeight", lua_WindowHeight},
+    {"setColor", lua_WindowClearColor},
     {"switchScene", lua_WindowSwitchScene},
     {NULL, NULL}
 };
 
 // --- Graphics Functions ---
-EM_JS(void, js_gfxColor, (uint32_t color), { window.gfx.color(color); });
-EM_JS(void, js_gfxLineWidth, (float w), { window.gfx.lineWidth(w); });
-EM_JS(void, js_gfxBlend, (int mode), { window.gfx.blend(mode); });
-EM_JS(void, js_gfxTransform, (float x, float y, float rot, float sc), { window.gfx.transform(x, y, rot, sc); });
+EM_JS(void, js_gfxColor, (uint32_t color), { window.gfx.setColor(color); });
+EM_JS(void, js_gfxLineWidth, (float w), { window.gfx.setLineWidth(w); });
+EM_JS(void, js_gfxBlend, (int mode), { window.gfx.setBlend(mode); });
+EM_JS(void, js_gfxTransform, (float x, float y, float rot, float sc), { window.gfx.translateRotateScale(x, y, rot, sc); });
 EM_JS(void, js_gfxStateSave, (), { window.gfx.save(); });
 EM_JS(void, js_gfxStateRestore, (), { window.gfx.restore(); });
 EM_JS(void, js_gfxClipRect, (int x, int y, int w, int h), { window.gfx.clipRect(x, y, w, h); });
-EM_JS(void, js_gfxDrawRect, (float x, float y, float w, float h), { window.gfx.drawRect(x, y, w, h); });
+EM_JS(void, js_gfxDrawRect, (float x, float y, float w, float h), { window.gfx.strokeRect(x, y, w, h); });
 EM_JS(void, js_gfxFillRect, (float x, float y, float w, float h), { window.gfx.fillRect(x, y, w, h); });
 EM_JS(void, js_gfxFillCircle, (float x, float y, float r), { window.gfx.fillCircle(x, y, r); });
-EM_JS(void, js_gfxDrawCircle, (float x, float y, float r), { window.gfx.drawCircle(x, y, r); });
-EM_JS(void, js_gfxDrawLine, (float x0, float y0, float x1, float y1), { window.gfx.drawLine(x0, y0, x1, y1); });
+EM_JS(void, js_gfxDrawCircle, (float x, float y, float r), { window.gfx.strokeCircle(x, y, r); });
+EM_JS(void, js_gfxDrawLine, (float x0, float y0, float x1, float y1), { window.gfx.strokeLine(x0, y0, x1, y1); });
 EM_JS(void, js_gfxDrawImage, (uint32_t img, float x, float y, float rot, float sc, int flip), {
-    window.gfx.drawImage(img, x, y, rot, sc, flip);
+    window.gfx.renderImage(img, x, y, rot, sc, flip);
 });
 EM_JS(void, js_gfxFillTextAlign, (uint32_t font, float x, float y, const char* str, int align), {
-    window.gfx.fillText(font, x, y, UTF8ToString(str), align);
+    window.gfx.renderText(font, x, y, UTF8ToString(str), align);
 });
 
 static int lua_gfxColor(lua_State *L) {
@@ -228,26 +228,26 @@ static int lua_gfxFillTextAlign(lua_State *L) {
 }
 
 static const luaL_Reg gfx_funcs[] = {
-    {"color", lua_gfxColor},
-    {"lineWidth", lua_gfxLineWidth},
-    {"blend", lua_gfxBlend},
-    {"transform", lua_gfxTransform},
+    {"setColor", lua_gfxColor},
+    {"setLineWidth", lua_gfxLineWidth},
+    {"setBlend", lua_gfxBlend},
+    {"translateRotateScale", lua_gfxTransform},
     {"save", lua_gfxStateSave},
     {"restore", lua_gfxStateRestore},
     {"clipRect", lua_gfxClipRect},
-    {"drawRect", lua_gfxDrawRect},
+    {"strokeRect", lua_gfxDrawRect},
     {"fillRect", lua_gfxFillRect},
     {"fillCircle", lua_gfxFillCircle},
-    {"drawCircle", lua_gfxDrawCircle},
-    {"drawLine", lua_gfxDrawLine},
-    {"drawImage", lua_gfxDrawImage},
-    {"fillText", lua_gfxFillTextAlign},
+    {"strokeCircle", lua_gfxDrawCircle},
+    {"strokeLine", lua_gfxDrawLine},
+    {"renderImage", lua_gfxDrawImage},
+    {"renderText", lua_gfxFillTextAlign},
     {NULL, NULL}
 };
 
 // --- Resource Functions ---
 EM_JS(int, js_ResourceGetImage, (const char* name, float scale, float cx, float cy, int filtering), {
-    return window.resource.getImage(UTF8ToString(name), scale, cx, cy, filtering);
+    return window.resource.loadImage(UTF8ToString(name), scale, cx, cy, filtering);
 });
 EM_JS(int, js_ResourceCreateImage, (const uint8_t* data, int len, int width, int height, float cx, float cy, int filtering), {
     var bytes = HEAPU8.slice(data, data + len);
@@ -257,20 +257,20 @@ EM_JS(int, js_ResourceCreateSVGImage, (const char* svg, float scale, float cx, f
     return window.resource.createSVGImage(UTF8ToString(svg), scale, cx, cy);
 });
 EM_JS(int, js_ResourceGetTileImage, (uint32_t parent, int x, int y, int w, int h, float cx, float cy), {
-    return window.resource.getTileImage(parent, x, y, w, h, cx, cy);
+    return window.resource.createTileImage(parent, x, y, w, h, cx, cy);
 });
 EM_JS(int, js_ResourceGetTileGrid, (uint32_t img, int tilesX, int tilesY, int borderW), {
-    return window.resource.getTileGrid(img, tilesX, tilesY, borderW);
+    return window.resource.createTileGrid(img, tilesX, tilesY, borderW);
 });
 EM_JS(int, js_ResourceGetAudio, (const char* name), {
-    return window.resource.getAudio(UTF8ToString(name));
+    return window.resource.loadAudio(UTF8ToString(name));
 });
 EM_JS(int, js_ResourceCreateAudio, (const float* data, int numSamples, int numChannels), {
     var bytes = HEAPU8.slice(data, data + numSamples * 4);
     return window.resource.createAudio(new Float32Array(bytes.buffer), numChannels);
 });
 EM_JS(int, js_ResourceGetFont, (const char* name, uint32_t fontSize), {
-    return window.resource.getFont(UTF8ToString(name), fontSize);
+    return window.resource.loadFont(UTF8ToString(name), fontSize);
 });
 // These three wrap their JS call in try/catch and return a sentinel (0, or
 // NaN for the float-returning queryFont) instead of letting the underlying
@@ -461,14 +461,14 @@ static int lua_resourceGetStorageItem(lua_State *L) {
 }
 
 static const luaL_Reg resource_funcs[] = {
-    {"getImage", lua_resourceGetImage},
+    {"loadImage", lua_resourceGetImage},
     {"createImage", lua_resourceCreateImage},
     {"createSVGImage", lua_resourceCreateSVGImage},
-    {"getTileImage", lua_resourceGetTileImage},
-    {"getTileGrid", lua_resourceGetTileGrid},
-    {"getAudio", lua_resourceGetAudio},
+    {"createTileImage", lua_resourceGetTileImage},
+    {"createTileGrid", lua_resourceGetTileGrid},
+    {"loadAudio", lua_resourceGetAudio},
     {"createAudio", lua_resourceCreateAudio},
-    {"getFont", lua_resourceGetFont},
+    {"loadFont", lua_resourceGetFont},
     {"queryImage", lua_resourceQueryImage},
     {"queryAudio", lua_resourceQueryAudio},
     {"queryFont", lua_resourceQueryFont},

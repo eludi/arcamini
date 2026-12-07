@@ -5,7 +5,7 @@ def erroneous():
     raise RuntimeError("This is an error for testing purposes.")
 
 def enter(args):
-    window.color(0x0055aaff)
+    window.setColor(0x0055aaff)
     print("enter called, args:", args)
     if random.random() < 0.5:
         erroneous()
@@ -16,7 +16,7 @@ def update(deltaT):
         if random.random() < 0.5:
             erroneous()
         else:
-            window.color(None)
+            window.setColor(None)
     return True
 
 def draw(gfx):

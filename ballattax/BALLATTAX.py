@@ -8,7 +8,7 @@ inputs = [
 ]
 
 def enter(args):
-    window.color(0x000000FF)  # Set background color
+    window.setColor(0x000000FF)  # Set background color
     switchScene(Menu(), args)
 
 def input(evt,device,id,value,value2):

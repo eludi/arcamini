@@ -4,11 +4,11 @@ import beeper from './beeper.js';
 import { switchScene } from './scene_manager.js';
 import gameScene from './game.js';
 const bgColor = 0xFF4080FF;
-const winSzX = window.width();
-const winSzY = window.height();
+const winSzX = window.getWidth();
+const winSzY = window.getHeight();
 const sc = Math.min(winSzX / 640, winSzY / 480);
-const title = resource.getImage('BALLATTAX.svg', sc, 0.5, 0.5);
-const font = resource.getFont('SpaceGrotesk-Bold.ttf', Math.floor(32 * sc));
+const title = resource.loadImage('BALLATTAX.svg', sc, 0.5, 0.5);
+const font = resource.loadFont('SpaceGrotesk-Bold.ttf', Math.floor(32 * sc));
 let selIndex = -1;
 const menu = [ { label: 'single player' }, { label: 'multiplayer' }, { label: 'exit' } ];
 let prevInputY = 0;
@@ -48,17 +48,17 @@ const scene = {
         return running;
     },
     draw(gfx) {
-        gfx.color(bgColor);
+        gfx.setColor(bgColor);
         gfx.fillRect(0, 0, winSzX, winSzY);
-        gfx.color(0xFFFFFFFF);
-        gfx.drawImage(title, winSzX / 2, winSzY * 0.3);
+        gfx.setColor(0xFFFFFFFF);
+        gfx.renderImage(title, winSzX / 2, winSzY * 0.3);
         for (let i = 0; i < menu.length; i++) {
             if (i === selIndex) {
-                gfx.color(0xFFFFFFFF);
+                gfx.setColor(0xFFFFFFFF);
             } else {
-                gfx.color(0xFFFFFF80);
+                gfx.setColor(0xFFFFFF80);
             }
-            gfx.fillText(font, menu[i].x, menu[i].y, menu[i].label, 1);
+            gfx.renderText(font, menu[i].x, menu[i].y, menu[i].label, 1);
         }
     }
 };

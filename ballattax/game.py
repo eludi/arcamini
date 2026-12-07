@@ -29,7 +29,7 @@ def fillCircle(gfx, x, y, radius):
         svg = f'<svg width="{radius*2}" height="{radius*2}"><circle cx="{radius}" cy="{radius}" r="{radius}" fill="white" /></svg>'
         img = resource.createSVGImage(svg, 1, 0.5, 0.5)
         circleCache[radius] = img
-    gfx.drawImage(img, x, y, radius)
+    gfx.renderImage(img, x, y, radius)
 
 def randFreq(base, low, high):
     if isinstance(low, list):
@@ -89,7 +89,7 @@ class GameObject:
     def draw(self, gfx):
         if self.type == 0:
             return
-        gfx.color(self.color)
+        gfx.setColor(self.color)
         fillCircle(gfx, ox + self.x, oy + self.y, self.radius)
 
     def move(self, x, y):
@@ -193,13 +193,13 @@ class Game:
         global numPlayers, vpSz, ox, oy, sc, title, highScore
         if args and 'players' in args:
             numPlayers = int(args['players']) if args['players'] else 1
-        winSzX = window.width()
-        winSzY = window.height()
+        winSzX = window.getWidth()
+        winSzY = window.getHeight()
         vpSz = min(winSzX, winSzY)
         ox = (winSzX - vpSz) / 2
         oy = (winSzY - vpSz) / 2
         sc = vpSz / 30
-        title = resource.getImage("BALLATTAX.svg", vpSz/512, 0.5, 1)
+        title = resource.loadImage("BALLATTAX.svg", vpSz/512, 0.5, 1)
         highScore = loadHighscore()
         Game.over(True)
 
@@ -257,13 +257,13 @@ class Game:
 
     @staticmethod
     def draw(gfx):
-        gfx.color(bgColor)
+        gfx.setColor(bgColor)
         gfx.fillRect(ox, oy, vpSz, vpSz)
-        gfx.color(0xFFffFF55)
-        gfx.drawImage(title, ox + vpSz / 2, oy + vpSz)
-        gfx.color(0xFFffFF55)
+        gfx.setColor(0xFFffFF55)
+        gfx.renderImage(title, ox + vpSz / 2, oy + vpSz)
+        gfx.setColor(0xFFffFF55)
         drawFancyNumber(gfx, ox + vpSz * 0.333 - 2.5 * sc, oy + 2 * sc, sc, highScore)
-        gfx.color(0xFFffFFaa)
+        gfx.setColor(0xFFffFFaa)
         drawFancyNumber(gfx, ox + vpSz * 0.667 - 2.5 * sc, oy + 2 * sc, sc, score)
         for obj in objs:
             obj.draw(gfx)

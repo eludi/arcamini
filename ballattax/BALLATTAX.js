@@ -5,7 +5,7 @@ import menuScene from './menu.js';
 
 // Lifecycle callbacks
 export function enter(args = {}) {
-    window.color(0x000000FF); // Set background color
+    window.setColor(0x000000FF); // Set background color
     switchScene(menuScene, args);
 }
 

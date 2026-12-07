@@ -1,6 +1,6 @@
 local random = math.random
 local blocks, score, highscore, state = {}, 0, 0, "play"
-local winSzX, winSzY, sc = window.width(), window.height(), window.width() / 640
+local winSzX, winSzY, sc = window.getWidth(), window.getHeight(), window.getWidth() / 640
 local player = { x = winSzX // 2, y = winSzY - 40 * sc, w = 40 * sc, h = 20 * sc, vx = 0 }
 
 function beep(freq, dur, vol)
@@ -19,7 +19,7 @@ for _, f in ipairs({440, 494, 554, 659, 740, 880}) do
 end
 
 function enter(args)
-    window.color(0x202020ff)
+    window.setColor(0x202020ff)
     local h = resource.getStorageItem("highscore")
     highscore = h and tonumber(h) or 0
 end
@@ -60,14 +60,14 @@ function update(dt)
 end
 
 function draw(gfx)
-    gfx.color(0x00ff00ff); gfx.fillRect(player.x, player.y, player.w, player.h)
-    gfx.color(0xff0000ff)
+    gfx.setColor(0x00ff00ff); gfx.fillRect(player.x, player.y, player.w, player.h)
+    gfx.setColor(0xff0000ff)
     for _, b in ipairs(blocks) do
         gfx.fillRect(b[1], b[2], 20 * sc, 20 * sc)
     end
-    gfx.color(0xffffffaa)
-    gfx.fillText(0, 10 * sc, 20 * sc, "Score: " .. score .. "  High: " .. highscore)
+    gfx.setColor(0xffffffaa)
+    gfx.renderText(0, 10 * sc, 20 * sc, "Score: " .. score .. "  High: " .. highscore)
     if state == "over" then
-        gfx.fillText(0, winSzX // 2, winSzY // 2, "GAME OVER - press any button", 1)
+        gfx.renderText(0, winSzX // 2, winSzY // 2, "GAME OVER - press any button", 1)
     end
 end

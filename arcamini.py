@@ -48,9 +48,9 @@ _lib.ResourceGetText.restype  = ctypes.c_char_p
 window = types.SimpleNamespace()
 window._width = 0
 window._height = 0
-window.width = lambda: window._width
-window.height = lambda: window._height
-window.color = lambda color: _lib.WindowClearColor(c_uint(color))
+window.getWidth = lambda: window._width
+window.getHeight = lambda: window._height
+window.setColor = lambda color: _lib.WindowClearColor(c_uint(color))
 
 #extern int WindowWidth();
 _lib.WindowWidth.argtypes = []
@@ -128,7 +128,7 @@ resource = types.SimpleNamespace()
 #extern uint32_t arcmResourceGetImage(const char* name, float scale, float centerX, float centerY, int filtering);
 _lib.arcmResourceGetImage.argtypes = [ctypes.c_char_p, c_float, c_float, c_float, c_int]
 _lib.arcmResourceGetImage.restype = c_uint
-resource.getImage = lambda name, scale=1.0, centerX=0.0, centerY=0.0, filtering=1: _lib.arcmResourceGetImage(
+resource.loadImage = lambda name, scale=1.0, centerX=0.0, centerY=0.0, filtering=1: _lib.arcmResourceGetImage(
     name.encode('utf-8'), c_float(scale), c_float(centerX), c_float(centerY), c_int(filtering))
 
 #extern uint32_t arcmResourceCreateImage(const uint8_t* data, int width, int height, float centerX, float centerY, int filtering);
@@ -146,19 +146,19 @@ resource.createSVGImage = lambda svg, scale=1.0, centerX=0.0, centerY=0.0: _lib.
 #extern uint32_t arcmResourceGetTileImage(uint32_t parent, int x, int y, int w, int h, float cx, float cy);
 _lib.arcmResourceGetTileImage.argtypes = [c_uint, c_int, c_int, c_int, c_int, c_float, c_float]
 _lib.arcmResourceGetTileImage.restype = c_uint
-resource.getTileImage = lambda parent, x, y, w, h, cx=0.0, cy=0.0: _lib.arcmResourceGetTileImage(
+resource.createTileImage = lambda parent, x, y, w, h, cx=0.0, cy=0.0: _lib.arcmResourceGetTileImage(
     c_uint(parent), c_int(x), c_int(y), c_int(w), c_int(h), c_float(cx), c_float(cy))
 
 #extern uint32_t gfxImageTileGrid(uint32_t parent, uint16_t tilesX, uint16_t tilesY, uint16_t border);
 _lib.gfxImageTileGrid.argtypes = [c_uint, ctypes.c_uint16, ctypes.c_uint16, ctypes.c_uint16]
 _lib.gfxImageTileGrid.restype = c_uint
-resource.getTileGrid = lambda parent, tilesX, tilesY=1, border=0: _lib.gfxImageTileGrid(
+resource.createTileGrid = lambda parent, tilesX, tilesY=1, border=0: _lib.gfxImageTileGrid(
     c_uint(parent), ctypes.c_uint16(tilesX), ctypes.c_uint16(tilesY), ctypes.c_uint16(border))
 
 #extern size_t ResourceGetAudio(const char* name);
 _lib.ResourceGetAudio.argtypes = [ctypes.c_char_p]
 _lib.ResourceGetAudio.restype = c_uint
-resource.getAudio = lambda name: _lib.ResourceGetAudio(name.encode('utf-8'))
+resource.loadAudio = lambda name: _lib.ResourceGetAudio(name.encode('utf-8'))
 
 #uint32_t arcamini_createAudio(float* waveData, uint32_t numSamples, uint8_t numChannels)
 _lib.arcamini_createAudio.argtypes = [ctypes.POINTER(c_float), c_uint, c_uint8]
@@ -169,7 +169,7 @@ resource.createAudio = lambda waveData, numChannels=1: _lib.arcamini_createAudio
 #extern size_t ResourceGetFont(const char* name, unsigned fontSize);
 _lib.ResourceGetFont.argtypes = [ctypes.c_char_p, c_uint]
 _lib.ResourceGetFont.restype = c_uint
-resource.getFont = lambda name, fontSize=16: _lib.ResourceGetFont(name.encode('utf-8'), c_uint(fontSize))
+resource.loadFont = lambda name, fontSize=16: _lib.ResourceGetFont(name.encode('utf-8'), c_uint(fontSize))
 
 #extern uint32_t arcmQueryImage(uint32_t image, const char* property);
 _lib.arcmQueryImage.argtypes = [c_uint, ctypes.c_char_p]
@@ -281,16 +281,16 @@ class Gfx:
         self.string_offsets[s] = offset
         return offset
 
-    def color(self, clr):
+    def setColor(self, clr):
         self._emit("I", OP_COLOR, clr)
 
-    def lineWidth(self, w):
+    def setLineWidth(self, w):
         self._emit("f", OP_LINEWIDTH, w)
 
-    def blend(self, mode):
+    def setBlend(self, mode):
         self._emit("i", OP_BLEND, mode)
 
-    def transform(self, x: float, y: float, rot: float = 0.0, sc: float = 1.0):
+    def translateRotateScale(self, x: float, y: float, rot: float = 0.0, sc: float = 1.0):
         self._emit("ffff", OP_TRANSFORM, x, y, rot, sc)
     
     def save(self):
@@ -305,22 +305,22 @@ class Gfx:
     def fillRect(self, x, y, w, h):
         self._emit("ffff", OP_FILLRECT, x, y, w, h)
     
-    def drawRect(self, x, y, w, h):
+    def strokeRect(self, x, y, w, h):
         self._emit("ffff", OP_DRAWRECT, x, y, w, h)
 
     def fillCircle(self, x, y, r):
         self._emit("fff", OP_FILLCIRCLE, x, y, r)
 
-    def drawCircle(self, x, y, r):
+    def strokeCircle(self, x, y, r):
         self._emit("fff", OP_DRAWCIRCLE, x, y, r)
 
-    def drawLine(self, x1, y1, x2, y2):
+    def strokeLine(self, x1, y1, x2, y2):
         self._emit("ffff", OP_DRAWLINE, x1, y1, x2, y2)
 
-    def drawImage(self, image, x, y, rot=0.0, sc=1.0, flip=0):
+    def renderImage(self, image, x, y, rot=0.0, sc=1.0, flip=0):
         self._emit("Iffffi", OP_DRAWIMAGE, image, x, y, rot, sc, flip)
 
-    def fillText(self, font, x, y, string: str, align=0):
+    def renderText(self, font, x, y, string: str, align=0):
         self._emit("IffII", OP_FILLTEXT, font, x, y, self._emit_string(str(string)), align)
 
     def flush(self):

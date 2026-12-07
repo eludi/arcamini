@@ -17,7 +17,7 @@ function fillCircle(gfx, x, y, radius)
         img = resource.createSVGImage(svg, 1, 0.5, 0.5)
         circleCache[radius] = img
     end 
-    gfx.drawImage(img, x, y, radius)
+    gfx.renderImage(img, x, y, radius)
 end
 
 -- -------------------------
@@ -100,7 +100,7 @@ end
 
 function GameObject:draw(gfx)
     if self.type == 0 then return end
-    gfx.color(self.color)
+    gfx.setColor(self.color)
     fillCircle(gfx, ox + self.x, oy + self.y, self.radius)
 end
 
@@ -219,12 +219,12 @@ function Game.enter(args)
     if args and args.players then
         numPlayers = tonumber(args.players) or 1
     end
-    local winSzX, winSzY = window.width(), window.height()
+    local winSzX, winSzY = window.getWidth(), window.getHeight()
     vpSz = math.min(winSzX, winSzY)
     ox = (winSzX - vpSz) / 2
     oy = (winSzY - vpSz) / 2
     sc = vpSz / 30
-    title = resource.getImage("BALLATTAX.svg", vpSz/512, 0.5,1)
+    title = resource.loadImage("BALLATTAX.svg", vpSz/512, 0.5,1)
     velMax = 12.0
     highScore = loadHighscore()
     Game.over(true)
@@ -294,14 +294,14 @@ function Game.update(dt, input)
 end
 
 function Game.draw(gfx)
-    gfx.color(bgColor)
+    gfx.setColor(bgColor)
     gfx.fillRect(ox, oy, vpSz, vpSz)
-    gfx.color(0xFFffFF55)
-    gfx.drawImage(title,ox+vpSz/2,oy+vpSz)
+    gfx.setColor(0xFFffFF55)
+    gfx.renderImage(title,ox+vpSz/2,oy+vpSz)
 	
-    gfx.color(0xFFffFF55)
+    gfx.setColor(0xFFffFF55)
     drawFancyNumber(gfx, ox+vpSz*0.333-2.5*sc, oy+2*sc, sc, highScore)
-    gfx.color(0xFFffFFaa)
+    gfx.setColor(0xFFffFFaa)
     drawFancyNumber(gfx, ox+vpSz*0.667-2.5*sc, oy+2*sc, sc, score)
 
     for _, obj in ipairs(objs) do

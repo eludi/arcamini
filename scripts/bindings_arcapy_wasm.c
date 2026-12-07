@@ -7,7 +7,7 @@
 // there is no WASM build of them, so they can't be reused here).
 //
 // Any error -- a Python-level exception (caught by pocketpy itself) or a JS
-// exception thrown by the engine call (e.g. window.color(0)) -- is reported
+// exception thrown by the engine call (e.g. window.setColor(0)) -- is reported
 // via js_ReportError, which both surfaces it through app.js's reportError()
 // and re-throws in JS. That throw unwinds naturally through the WASM call
 // stack back to whichever JS code invoked the WASM export (app.js's pyDriver
@@ -39,9 +39,9 @@ static bool handleException() {
 }
 
 // --- window bindings ---
-EM_JS(int, js_WindowWidth, (), { return window.width(); });
-EM_JS(int, js_WindowHeight, (), { return window.height(); });
-EM_JS(void, js_WindowClearColor, (uint32_t color), { window.color(color); });
+EM_JS(int, js_WindowWidth, (), { return window.getWidth(); });
+EM_JS(int, js_WindowHeight, (), { return window.getHeight(); });
+EM_JS(void, js_WindowClearColor, (uint32_t color), { window.setColor(color); });
 EM_JS(void, js_WindowSwitchScene, (const char* fname, const char** args, int argc), {
     var arr = [];
     for(var i=0; i<argc; ++i)
@@ -88,23 +88,23 @@ static bool py_switchScene(int argc, py_StackRef argv) {
 }
 
 // --- gfx bindings ---
-EM_JS(void, js_gfxColor, (uint32_t color), { window.gfx.color(color); });
-EM_JS(void, js_gfxLineWidth, (float w), { window.gfx.lineWidth(w); });
-EM_JS(void, js_gfxBlend, (int mode), { window.gfx.blend(mode); });
-EM_JS(void, js_gfxTransform, (float x, float y, float rot, float sc), { window.gfx.transform(x, y, rot, sc); });
+EM_JS(void, js_gfxColor, (uint32_t color), { window.gfx.setColor(color); });
+EM_JS(void, js_gfxLineWidth, (float w), { window.gfx.setLineWidth(w); });
+EM_JS(void, js_gfxBlend, (int mode), { window.gfx.setBlend(mode); });
+EM_JS(void, js_gfxTransform, (float x, float y, float rot, float sc), { window.gfx.translateRotateScale(x, y, rot, sc); });
 EM_JS(void, js_gfxStateSave, (), { window.gfx.save(); });
 EM_JS(void, js_gfxStateRestore, (), { window.gfx.restore(); });
 EM_JS(void, js_gfxClipRect, (int x, int y, int w, int h), { window.gfx.clipRect(x, y, w, h); });
-EM_JS(void, js_gfxDrawRect, (float x, float y, float w, float h), { window.gfx.drawRect(x, y, w, h); });
+EM_JS(void, js_gfxDrawRect, (float x, float y, float w, float h), { window.gfx.strokeRect(x, y, w, h); });
 EM_JS(void, js_gfxFillRect, (float x, float y, float w, float h), { window.gfx.fillRect(x, y, w, h); });
 EM_JS(void, js_gfxFillCircle, (float x, float y, float r), { window.gfx.fillCircle(x, y, r); });
-EM_JS(void, js_gfxDrawCircle, (float x, float y, float r), { window.gfx.drawCircle(x, y, r); });
-EM_JS(void, js_gfxDrawLine, (float x0, float y0, float x1, float y1), { window.gfx.drawLine(x0, y0, x1, y1); });
+EM_JS(void, js_gfxDrawCircle, (float x, float y, float r), { window.gfx.strokeCircle(x, y, r); });
+EM_JS(void, js_gfxDrawLine, (float x0, float y0, float x1, float y1), { window.gfx.strokeLine(x0, y0, x1, y1); });
 EM_JS(void, js_gfxDrawImage, (uint32_t img, float x, float y, float rot, float sc, int flip), {
-    window.gfx.drawImage(img, x, y, rot, sc, flip);
+    window.gfx.renderImage(img, x, y, rot, sc, flip);
 });
 EM_JS(void, js_gfxFillTextAlign, (uint32_t font, float x, float y, const char* str, int align), {
-    window.gfx.fillText(font, x, y, UTF8ToString(str), align);
+    window.gfx.renderText(font, x, y, UTF8ToString(str), align);
 });
 
 static bool py_gfxColor(int argc, py_StackRef argv) {
@@ -318,7 +318,7 @@ static bool py_AudioVolume(int argc, py_StackRef argv) {
 
 // --- resource bindings ---
 EM_JS(int, js_ResourceGetImage, (const char* name, float scale, float cx, float cy, int filtering), {
-    return window.resource.getImage(UTF8ToString(name), scale, cx, cy, filtering);
+    return window.resource.loadImage(UTF8ToString(name), scale, cx, cy, filtering);
 });
 EM_JS(int, js_ResourceCreateImage, (const uint8_t* data, int len, int width, int height, float cx, float cy, int filtering), {
     var bytes = HEAPU8.slice(data, data + len);
@@ -328,20 +328,20 @@ EM_JS(int, js_ResourceCreateSVGImage, (const char* svg, float scale, float cx, f
     return window.resource.createSVGImage(UTF8ToString(svg), scale, cx, cy);
 });
 EM_JS(int, js_ResourceGetTileImage, (uint32_t parent, int x, int y, int w, int h, float cx, float cy), {
-    return window.resource.getTileImage(parent, x, y, w, h, cx, cy);
+    return window.resource.createTileImage(parent, x, y, w, h, cx, cy);
 });
 EM_JS(int, js_ResourceGetTileGrid, (uint32_t img, int tilesX, int tilesY, int borderW), {
-    return window.resource.getTileGrid(img, tilesX, tilesY, borderW);
+    return window.resource.createTileGrid(img, tilesX, tilesY, borderW);
 });
 EM_JS(int, js_ResourceGetAudio, (const char* name), {
-    return window.resource.getAudio(UTF8ToString(name));
+    return window.resource.loadAudio(UTF8ToString(name));
 });
 EM_JS(int, js_ResourceCreateAudio, (const float* data, int numSamples, int numChannels), {
     var bytes = HEAPU8.slice(data, data + numSamples * 4);
     return window.resource.createAudio(new Float32Array(bytes.buffer), numChannels);
 });
 EM_JS(int, js_ResourceGetFont, (const char* name, uint32_t fontSize), {
-    return window.resource.getFont(UTF8ToString(name), fontSize);
+    return window.resource.loadFont(UTF8ToString(name), fontSize);
 });
 // These three wrap their JS call in try/catch and return a sentinel (0, or
 // NaN for the float-returning queryFont) instead of letting the underlying
@@ -604,28 +604,28 @@ static void bindArcamini() {
     py_GlobalRef arcamini_ns = py_newmodule("arcamini");
 
     py_Ref window_ns = py_newmodule("window");
-    py_bindfunc(window_ns, "width", py_WindowWidth);
-    py_bindfunc(window_ns, "height", py_WindowHeight);
-    py_bindfunc(window_ns, "color", py_WindowClearColor);
+    py_bindfunc(window_ns, "getWidth", py_WindowWidth);
+    py_bindfunc(window_ns, "getHeight", py_WindowHeight);
+    py_bindfunc(window_ns, "setColor", py_WindowClearColor);
     py_bindfunc(window_ns, "switchScene", py_switchScene);
     py_setdict(arcamini_ns, py_name("window"), window_ns);
 
     // gfx namespace, only used by draw callback
     gfx_ns = py_newmodule("gfx");
-    py_bindfunc(gfx_ns, "color", py_gfxColor);
-    py_bindfunc(gfx_ns, "lineWidth", py_gfxLineWidth);
-    py_bindfunc(gfx_ns, "blend", py_gfxBlend);
-    py_bindfunc(gfx_ns, "transform", py_gfxTransform);
+    py_bindfunc(gfx_ns, "setColor", py_gfxColor);
+    py_bindfunc(gfx_ns, "setLineWidth", py_gfxLineWidth);
+    py_bindfunc(gfx_ns, "setBlend", py_gfxBlend);
+    py_bindfunc(gfx_ns, "translateRotateScale", py_gfxTransform);
     py_bindfunc(gfx_ns, "save", py_gfxStateSave);
     py_bindfunc(gfx_ns, "restore", py_gfxStateRestore);
     py_bindfunc(gfx_ns, "clipRect", py_gfxClipRect);
-    py_bindfunc(gfx_ns, "drawRect", py_gfxDrawRect);
+    py_bindfunc(gfx_ns, "strokeRect", py_gfxDrawRect);
     py_bindfunc(gfx_ns, "fillRect", py_gfxFillRect);
     py_bindfunc(gfx_ns, "fillCircle", py_gfxFillCircle);
-    py_bindfunc(gfx_ns, "drawCircle", py_gfxDrawCircle);
-    py_bindfunc(gfx_ns, "drawLine", py_gfxDrawLine);
-    py_bindfunc(gfx_ns, "drawImage", py_gfxDrawImage);
-    py_bindfunc(gfx_ns, "fillText", py_gfxFillTextAlign);
+    py_bindfunc(gfx_ns, "strokeCircle", py_gfxDrawCircle);
+    py_bindfunc(gfx_ns, "strokeLine", py_gfxDrawLine);
+    py_bindfunc(gfx_ns, "renderImage", py_gfxDrawImage);
+    py_bindfunc(gfx_ns, "renderText", py_gfxFillTextAlign);
 
     // audio namespace
     py_Ref audio_ns = py_newmodule("audio");
@@ -636,14 +636,14 @@ static void bindArcamini() {
 
     // resource namespace
     py_Ref resource_ns = py_newmodule("resource");
-    py_bindfunc(resource_ns, "getImage", py_ResourceGetImage);
+    py_bindfunc(resource_ns, "loadImage", py_ResourceGetImage);
     py_bindfunc(resource_ns, "createImage", py_ResourceCreateImage);
     py_bindfunc(resource_ns, "createSVGImage", py_ResourceCreateSVGImage);
-    py_bindfunc(resource_ns, "getTileImage", py_ResourceGetTileImage);
-    py_bindfunc(resource_ns, "getTileGrid", py_ResourceGetTileGrid);
-    py_bindfunc(resource_ns, "getAudio", py_ResourceGetAudio);
+    py_bindfunc(resource_ns, "createTileImage", py_ResourceGetTileImage);
+    py_bindfunc(resource_ns, "createTileGrid", py_ResourceGetTileGrid);
+    py_bindfunc(resource_ns, "loadAudio", py_ResourceGetAudio);
     py_bindfunc(resource_ns, "createAudio", py_ResourceCreateAudio);
-    py_bindfunc(resource_ns, "getFont", py_ResourceGetFont);
+    py_bindfunc(resource_ns, "loadFont", py_ResourceGetFont);
     py_bindfunc(resource_ns, "queryImage", py_ResourceQueryImage);
     py_bindfunc(resource_ns, "queryAudio", py_ResourceQueryAudio);
     py_bindfunc(resource_ns, "queryFont", py_ResourceQueryFont);

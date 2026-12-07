@@ -1,7 +1,7 @@
 import math, random
 from arcamini import window, resource, audio
 
-winX, winY, sc = window.width(), window.height(), window.height()//240
+winX, winY, sc = window.getWidth(), window.getHeight(), window.getHeight()//240
 grid = 10*sc
 snake, food, dir, score, state, delay = [], (0,0), (1,0), 0, "play", 0
 beep = resource.createAudio([0.4*math.sin(2*math.pi*660*n/44100) for n in range(2000)])
@@ -36,9 +36,9 @@ def update(dt):
     return True
 
 def draw(gfx):
-    gfx.color(0x202020ff); gfx.fillRect(0, 0, grid*(winX//grid), grid*(winY//grid))
-    gfx.color(0x00ff00ff)
+    gfx.setColor(0x202020ff); gfx.fillRect(0, 0, grid*(winX//grid), grid*(winY//grid))
+    gfx.setColor(0x00ff00ff)
     for s in snake: gfx.fillRect(s[0],s[1],grid,grid)
-    gfx.color(0xff0000ff); gfx.fillRect(food[0],food[1],grid,grid)
-    gfx.color(0xffffffff); gfx.fillText(0,10*sc,20*sc,f"Score:{score}")
-    if state=="over": gfx.fillText(0,winX//2,winY//2,"GAME OVER",1)
+    gfx.setColor(0xff0000ff); gfx.fillRect(food[0],food[1],grid,grid)
+    gfx.setColor(0xffffffff); gfx.renderText(0,10*sc,20*sc,f"Score:{score}")
+    if state=="over": gfx.renderText(0,winX//2,winY//2,"GAME OVER",1)

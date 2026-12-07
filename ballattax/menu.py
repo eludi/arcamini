@@ -5,11 +5,11 @@ from arcamini import resource, window
 from scene import switchScene
 
 bgColor = 0xFF4080FF
-winSzX = window.width()
-winSzY = window.height()
+winSzX = window.getWidth()
+winSzY = window.getHeight()
 sc = min(winSzX / 640, winSzY / 480)
-title = resource.getImage('BALLATTAX.svg', sc, 0.5, 0.5)
-font = resource.getFont('SpaceGrotesk-Bold.ttf', int(32 * sc))
+title = resource.loadImage('BALLATTAX.svg', sc, 0.5, 0.5)
+font = resource.loadFont('SpaceGrotesk-Bold.ttf', int(32 * sc))
 selIndex = -1
 menu = [ {'label': 'single player'}, {'label': 'multiplayer'}, {'label': 'exit'} ]
 prevInputY = 0
@@ -47,12 +47,12 @@ class Menu:
         return running
 
     def draw(self, gfx):
-        gfx.color(bgColor)
+        gfx.setColor(bgColor)
         gfx.fillRect(0, 0, winSzX, winSzY)
-        gfx.color(0xFFFFFFFF)
-        gfx.drawImage(title, winSzX / 2, winSzY * 0.3)
+        gfx.setColor(0xFFFFFFFF)
+        gfx.renderImage(title, winSzX / 2, winSzY * 0.3)
         for i in range(len(menu)):
-            gfx.color(0xFFFFFFFF if i == selIndex else 0xFFFFFF80)
+            gfx.setColor(0xFFFFFFFF if i == selIndex else 0xFFFFFF80)
             #print(f"gfxFillText({font}, {menu[i]['x']}, {menu[i]['y']}, {menu[i]['label']}, 1)")
-            gfx.fillText(font, menu[i]['x'], menu[i]['y'], menu[i]['label'], 1)
+            gfx.renderText(font, menu[i]['x'], menu[i]['y'], menu[i]['label'], 1)
 

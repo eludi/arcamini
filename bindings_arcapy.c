@@ -504,28 +504,28 @@ static void bindArcamini() {
 	// window subnamespace
 
 	py_Ref window_ns = py_newmodule("window");
-	py_bindfunc(window_ns, "width", py_WindowWidth);
-	py_bindfunc(window_ns, "height", py_WindowHeight);
-	py_bindfunc(window_ns, "color", py_WindowClearColor);
+	py_bindfunc(window_ns, "getWidth", py_WindowWidth);
+	py_bindfunc(window_ns, "getHeight", py_WindowHeight);
+	py_bindfunc(window_ns, "setColor", py_WindowClearColor);
 	py_bindfunc(window_ns, "switchScene", py_switchScene);
 	py_setdict(arcamini_ns, py_name("window"), window_ns);
 
 	// gfx namespace, only used by draw callback
 	gfx_ns = py_newmodule("gfx");
-	py_bindfunc(gfx_ns, "color", py_gfxColor);
-	py_bindfunc(gfx_ns, "lineWidth", py_gfxLineWidth);
-	py_bindfunc(gfx_ns, "blend", py_gfxBlend);
-	py_bindfunc(gfx_ns, "transform", py_gfxTransform);
+	py_bindfunc(gfx_ns, "setColor", py_gfxColor);
+	py_bindfunc(gfx_ns, "setLineWidth", py_gfxLineWidth);
+	py_bindfunc(gfx_ns, "setBlend", py_gfxBlend);
+	py_bindfunc(gfx_ns, "translateRotateScale", py_gfxTransform);
 	py_bindfunc(gfx_ns, "save", py_gfxStateSave);
 	py_bindfunc(gfx_ns, "restore", py_gfxStateRestore);
 	py_bindfunc(gfx_ns, "clipRect", py_gfxClipRect);
-	py_bindfunc(gfx_ns, "drawRect", py_gfxDrawRect);
+	py_bindfunc(gfx_ns, "strokeRect", py_gfxDrawRect);
 	py_bindfunc(gfx_ns, "fillRect", py_gfxFillRect);
 	py_bindfunc(gfx_ns, "fillCircle", py_gfxFillCircle);
-	py_bindfunc(gfx_ns, "drawCircle", py_gfxDrawCircle);
-	py_bindfunc(gfx_ns, "drawLine", py_gfxDrawLine);
-	py_bindfunc(gfx_ns, "drawImage", py_gfxDrawImage);
-	py_bindfunc(gfx_ns, "fillText", py_gfxFillTextAlign);
+	py_bindfunc(gfx_ns, "strokeCircle", py_gfxDrawCircle);
+	py_bindfunc(gfx_ns, "strokeLine", py_gfxDrawLine);
+	py_bindfunc(gfx_ns, "renderImage", py_gfxDrawImage);
+	py_bindfunc(gfx_ns, "renderText", py_gfxFillTextAlign);
 
 	// audio namespace
 	py_Ref audio_ns = py_newmodule("audio");
@@ -536,14 +536,14 @@ static void bindArcamini() {
 
 	// resource namespace
 	py_Ref resource_ns = py_newmodule("resource");
-	py_bindfunc(resource_ns, "getImage", py_ResourceGetImage);
+	py_bindfunc(resource_ns, "loadImage", py_ResourceGetImage);
 	py_bindfunc(resource_ns, "createImage", py_ResourceCreateImage);
 	py_bindfunc(resource_ns, "createSVGImage", py_ResourceCreateSVGImage);
-	py_bindfunc(resource_ns, "getTileImage", py_ResourceGetTileImage);
-	py_bindfunc(resource_ns, "getTileGrid", py_ResourceGetTileGrid);
-	py_bindfunc(resource_ns, "getAudio", py_ResourceGetAudio);
+	py_bindfunc(resource_ns, "createTileImage", py_ResourceGetTileImage);
+	py_bindfunc(resource_ns, "createTileGrid", py_ResourceGetTileGrid);
+	py_bindfunc(resource_ns, "loadAudio", py_ResourceGetAudio);
 	py_bindfunc(resource_ns, "createAudio", py_ResourceCreateAudio);
-	py_bindfunc(resource_ns, "getFont", py_ResourceGetFont);
+	py_bindfunc(resource_ns, "loadFont", py_ResourceGetFont);
 	py_bindfunc(resource_ns, "queryImage", py_ResourceQueryImage);
 	py_bindfunc(resource_ns, "queryAudio", py_ResourceQueryAudio);
 	py_bindfunc(resource_ns, "queryFont", py_ResourceQueryFont);

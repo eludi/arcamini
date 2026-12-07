@@ -3,7 +3,7 @@ function erroneous() {
 }
 
 export function enter(args) {
-    window.color(0x0055aaff);
+    window.setColor(0x0055aaff);
     console.log('enter called');
     if (Math.random() < 0.5) {
         erroneous();
@@ -16,7 +16,7 @@ export function update(deltaT) {
         if (Math.random() < 0.5) {
             erroneous();
         } else {
-            window.color(null);
+            window.setColor(null);
         }
     }
     return true;

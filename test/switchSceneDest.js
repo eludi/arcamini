@@ -16,8 +16,8 @@ export function update(deltaT) {
 }
 
 export function draw(gfx) {
-    gfx.color(now % 1.0 < 0.5 ? 0xFFFFFFFF : 0x55FF55FF);
-    gfx.fillText(0, window.width()/2, window.height()/2, 'yay, switchScene worked!', 1);
+    gfx.setColor(now % 1.0 < 0.5 ? 0xFFFFFFFF : 0x55FF55FF);
+    gfx.renderText(0, window.getWidth()/2, window.getHeight()/2, 'yay, switchScene worked!', 1);
 }
 
 export function leave() {

@@ -76,9 +76,9 @@ static int lua_WindowSwitchScene(lua_State *L) {
 }
 
 static const luaL_Reg window_funcs[] = {
-    {"width", lua_WindowWidth},
-    {"height", lua_WindowHeight},
-    {"color", lua_WindowClearColor},
+    {"getWidth", lua_WindowWidth},
+    {"getHeight", lua_WindowHeight},
+    {"setColor", lua_WindowClearColor},
     {"switchScene", lua_WindowSwitchScene},
     {NULL, NULL}
 };
@@ -198,20 +198,20 @@ static int lua_gfxFillTextAlign(lua_State *L) {
 }
 
 static const luaL_Reg gfx_funcs[] = {
-    {"color", lua_gfxColor},
-    {"lineWidth", lua_gfxLineWidth},
-    {"blend", lua_gfxBlend},
-    {"transform", lua_gfxTransform},
+    {"setColor", lua_gfxColor},
+    {"setLineWidth", lua_gfxLineWidth},
+    {"setBlend", lua_gfxBlend},
+    {"translateRotateScale", lua_gfxTransform},
     {"save", lua_gfxStateSave},
     {"restore", lua_gfxStateRestore},
     {"clipRect", lua_gfxClipRect},
-    {"drawRect", lua_gfxDrawRect},
+    {"strokeRect", lua_gfxDrawRect},
     {"fillRect", lua_gfxFillRect},
     {"fillCircle", lua_gfxFillCircle},
-    {"drawCircle", lua_gfxDrawCircle},
-    {"drawLine", lua_gfxDrawLine},
-    {"drawImage", lua_gfxDrawImage},
-    {"fillText", lua_gfxFillTextAlign},
+    {"strokeCircle", lua_gfxDrawCircle},
+    {"strokeLine", lua_gfxDrawLine},
+    {"renderImage", lua_gfxDrawImage},
+    {"renderText", lua_gfxFillTextAlign},
     {NULL, NULL}
 };
 
@@ -384,14 +384,14 @@ static int lua_resourceGetStorageItem(lua_State *L) {
 }
 
 static const luaL_Reg resource_funcs[] = {
-    {"getImage", lua_resourceGetImage},
+    {"loadImage", lua_resourceGetImage},
     {"createImage", lua_resourceCreateImage},
     {"createSVGImage", lua_resourceCreateSVGImage},
-    {"getTileImage", lua_resourceGetTileImage},
-    {"getTileGrid", lua_resourceGetTileGrid},
-    {"getAudio", lua_resourceGetAudio},
+    {"createTileImage", lua_resourceGetTileImage},
+    {"createTileGrid", lua_resourceGetTileGrid},
+    {"loadAudio", lua_resourceGetAudio},
     {"createAudio", lua_resourceCreateAudio},
-    {"getFont", lua_resourceGetFont},
+    {"loadFont", lua_resourceGetFont},
     {"queryImage", lua_resourceQueryImage},
     {"queryAudio", lua_resourceQueryAudio},
     {"queryFont", lua_resourceQueryFont},

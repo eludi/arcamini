@@ -1,10 +1,10 @@
 local scene = {}
 local bgColor = 0xFF4080FF -- Converted to Arcalua's color format
-local winSzX, winSzY = window.width(), window.height()
+local winSzX, winSzY = window.getWidth(), window.getHeight()
 local sc = math.min(winSzX / 640, winSzY / 480)
-local title = resource.getImage("BALLATTAX.svg", sc, 0.5, 0.5)
+local title = resource.loadImage("BALLATTAX.svg", sc, 0.5, 0.5)
 assert(title > 0)
-local font = resource.getFont("SpaceGrotesk-Bold.ttf", math.floor(32 * sc))
+local font = resource.loadFont("SpaceGrotesk-Bold.ttf", math.floor(32 * sc))
 local selIndex = 0
 local menu = { {label = "single player"}, {label = "multiplayer"}, {label = "exit"} }
 local prevInputY = 0
@@ -45,18 +45,18 @@ function scene.update(dt, inputs)
 end
 
 function scene.draw(gfx)
-    gfx.color(bgColor)
+    gfx.setColor(bgColor)
     gfx.fillRect(0, 0, winSzX, winSzY)
-    gfx.color(0xFFFFFFFF)
-    gfx.drawImage(title, winSzX / 2, winSzY * 0.3)
+    gfx.setColor(0xFFFFFFFF)
+    gfx.renderImage(title, winSzX / 2, winSzY * 0.3)
 
     for i, item in ipairs(menu) do
         if i == selIndex then
-            gfx.color(0xFFFFFFFF)
+            gfx.setColor(0xFFFFFFFF)
         else
-            gfx.color(0xFFFFFF80)
+            gfx.setColor(0xFFFFFF80)
         end
-        gfx.fillText(font, item.x, item.y, item.label, 1)
+        gfx.renderText(font, item.x, item.y, item.label, 1)
     end
 end
 

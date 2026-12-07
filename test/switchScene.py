@@ -14,6 +14,6 @@ def update(deltaT):
     return True
 
 def draw(gfx):
-    gfx.color(0xFF5555FF)
-    gfx.fillText(0, window.width()/2, window.height()/2, "original main file", 1) 
+    gfx.setColor(0xFF5555FF)
+    gfx.renderText(0, window.getWidth()/2, window.getHeight()/2, "original main file", 1) 
 

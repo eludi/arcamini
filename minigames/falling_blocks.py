@@ -2,7 +2,7 @@ import random, math
 from arcamini import window, resource, audio
 
 blocks, score, highscore, state = [], 0, 0, "play"
-font, winSzX, winSzY, sc = 0, window.width(), window.height(), window.width() / 640
+font, winSzX, winSzY, sc = 0, window.getWidth(), window.getHeight(), window.getWidth() / 640
 player = {"x": winSzX // 2, "y": winSzY - 40 * sc, "w": 40 * sc, "h": 20 * sc, "vx": 0}
 
 def beep(freq, dur, vol=1.0):
@@ -15,7 +15,7 @@ hit = beep(220, .2)
 notes = [beep(f, .05, .4) for f in (440, 494, 554, 659, 740, 880)]
 
 def enter(args):
-    window.color(0x202020ff)
+    window.setColor(0x202020ff)
     h = resource.getStorageItem("highscore")
     global highscore
     highscore = int(h) if h else 0
@@ -58,12 +58,12 @@ def update(dt):
     return True
 
 def draw(gfx):
-    gfx.color(0x00ff00ff)
+    gfx.setColor(0x00ff00ff)
     gfx.fillRect(player["x"], player["y"], player["w"], player["h"])
-    gfx.color(0xff0000ff)
+    gfx.setColor(0xff0000ff)
     for b in blocks:
         gfx.fillRect(b[0], b[1], 20 * sc, 20 * sc)
-    gfx.color(0xffffffaa)
-    gfx.fillText(font, 10 * sc, 20 * sc, f"Score: {score}  High: {highscore}")
+    gfx.setColor(0xffffffaa)
+    gfx.renderText(font, 10 * sc, 20 * sc, f"Score: {score}  High: {highscore}")
     if state == "over":
-        gfx.fillText(font, winSzX / 2, winSzY / 2, "GAME OVER - press any button", 1)
+        gfx.renderText(font, winSzX / 2, winSzY / 2, "GAME OVER - press any button", 1)

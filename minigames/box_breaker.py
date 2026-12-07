@@ -1,7 +1,7 @@
 import random, math
 from arcamini import window, resource, audio
 
-winX, winY, sc = window.width(), window.height(), window.height()/480
+winX, winY, sc = window.getWidth(), window.getHeight(), window.getHeight()/480
 ball, paddle, bricks, score, state = {"x":0,"y":0,"vx":0,"vy":0}, {"w":80*sc,"h":10*sc,"vx":0}, [], 0, "play"
 hitBlk = resource.createAudio([math.sin(2*math.pi*880*n/44100) for n in range(int(44100*0.05))])
 hitPad = resource.createAudio([math.sin(2*math.pi*440*n/44100) for n in range(int(44100*0.05))])
@@ -13,7 +13,7 @@ def enter(args):
     for y in range(5): for x in range(10): bricks.append([x * w, y * h])
     paddle["x"]=winX//2-40*sc; paddle["y"]=winY-30*sc
     ball["x"]=winX//2; ball["y"]=winY//2; ball["vx"]=120*sc; ball["vy"]=-120*sc
-    score=0; state="play"; window.color(0x202020ff)
+    score=0; state="play"; window.setColor(0x202020ff)
 
 def input(evt,dev,id,val,v2):
     if state=="over" and evt=="button" and val>0: enter(None)
@@ -37,9 +37,9 @@ def update(dt):
     return True
 
 def draw(g):
-    g.color(0xffffffff); g.fillRect(ball["x"],ball["y"],10*sc,10*sc)
-    g.color(0x00ff00ff); g.fillRect(paddle["x"],paddle["y"],paddle["w"],paddle["h"])
-    g.color(0xff0000ff)
+    g.setColor(0xffffffff); g.fillRect(ball["x"],ball["y"],10*sc,10*sc)
+    g.setColor(0x00ff00ff); g.fillRect(paddle["x"],paddle["y"],paddle["w"],paddle["h"])
+    g.setColor(0xff0000ff)
     for b in bricks: g.fillRect(b[0],b[1],winX//10-2,20*sc-2)
-    g.color(0xffffffff); g.fillText(0,10,20,f"Score:{score}")
-    if state=="over": g.fillText(0,winX//2,winY//2,"GAME OVER",1)
+    g.setColor(0xffffffff); g.renderText(0,10,20,f"Score:{score}")
+    if state=="over": g.renderText(0,winX//2,winY//2,"GAME OVER",1)

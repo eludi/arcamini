@@ -1,5 +1,5 @@
 let blocks = [], score = 0, highscore = 0, state = "play";
-const winSzX = window.width(), winSzY = window.height(), sc = winSzX / 640;
+const winSzX = window.getWidth(), winSzY = window.getHeight(), sc = winSzX / 640;
 let player = { x: Math.floor(winSzX / 2), y: winSzY - 40 * sc, w: 40 * sc, h: 20 * sc, vx: 0 };
 
 function beep(freq, dur, vol = 1.0) {
@@ -12,7 +12,7 @@ const hit = beep(220, 0.2);
 const notes = [440, 494, 554, 659, 740, 880].map(f => beep(f, 0.05, 0.4));
 
 export function enter(args) {
-    window.color(0x202020ff);
+    window.setColor(0x202020ff);
     let h = resource.getStorageItem("highscore");
     highscore = h ? parseInt(h) : 0;
 }
@@ -50,11 +50,11 @@ export function update(dt) {
 }
 
 export function draw(gfx) {
-    gfx.color(0x00ff00ff); gfx.fillRect(player.x, player.y, player.w, player.h);
-    gfx.color(0xff0000ff);
+    gfx.setColor(0x00ff00ff); gfx.fillRect(player.x, player.y, player.w, player.h);
+    gfx.setColor(0xff0000ff);
     for (let b of blocks) gfx.fillRect(b[0], b[1], 20 * sc, 20 * sc);
-    gfx.color(0xffffffaa);
-    gfx.fillText(0, 10 * sc, 20 * sc, `Score: ${score}  High: ${highscore}`);
+    gfx.setColor(0xffffffaa);
+    gfx.renderText(0, 10 * sc, 20 * sc, `Score: ${score}  High: ${highscore}`);
     if (state === "over")
-        gfx.fillText(0, winSzX / 2, winSzY / 2, "GAME OVER - press any button", 1);
+        gfx.renderText(0, winSzX / 2, winSzY / 2, "GAME OVER - press any button", 1);
 }

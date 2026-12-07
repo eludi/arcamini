@@ -51,10 +51,10 @@ let app = arcamini.app = (function(canvas_id='arcamini_canvas') {
 	// nothing more, so game scripts can't rely on anything the native runtime lacks.
 	const gfxImpl = new arcamini.Graphics(canvas, 500, trackLoad());
 	window.gfx = {
-		color: (c)=> gfxImpl.color(c),
-		lineWidth: (w)=> gfxImpl.lineWidth(w),
-		blend: (m)=>gfxImpl.blend(m),
-		transform: (x, y, rot=0, sc=1.0)=> gfxImpl.transform(x, y, rot, sc),
+		setColor: (c)=> gfxImpl.color(c),
+		setLineWidth: (w)=> gfxImpl.lineWidth(w),
+		setBlend: (m)=>gfxImpl.blend(m),
+		translateRotateScale: (x, y, rot=0, sc=1.0)=> gfxImpl.transform(x, y, rot, sc),
 		save: ()=> gfxImpl.save(),
 		restore: ()=> gfxImpl.restore(),
 		clipRect: (x, y, w, h)=> {
@@ -64,12 +64,12 @@ let app = arcamini.app = (function(canvas_id='arcamini_canvas') {
 				gfxImpl.clipRect(x, y, w, h);
 		},
 		fillRect: (x, y, w, h)=> gfxImpl.fillRect(x, y, w, h),
-		drawRect: (x, y, w, h)=> gfxImpl.drawRect(x, y, w, h),
+		strokeRect: (x, y, w, h)=> gfxImpl.drawRect(x, y, w, h),
 		fillCircle: (x, y, r)=> gfxImpl.fillCircle(x, y, r),
-		drawCircle: (x, y, r)=> gfxImpl.drawCircle(x, y, r),
-		drawLine: (x0, y0, x1, y1)=> gfxImpl.drawLine(x0, y0, x1, y1),
-		drawImage: (image, x, y, rot=0, sc=1.0, flip=0)=> gfxImpl.drawImage(image, x, y, rot, sc, flip),
-		fillText: (font, x, y, str, align=0)=> gfxImpl.fillText(x, y, str, font, align),
+		strokeCircle: (x, y, r)=> gfxImpl.drawCircle(x, y, r),
+		strokeLine: (x0, y0, x1, y1)=> gfxImpl.drawLine(x0, y0, x1, y1),
+		renderImage: (image, x, y, rot=0, sc=1.0, flip=0)=> gfxImpl.drawImage(image, x, y, rot, sc, flip),
+		renderText: (font, x, y, str, align=0)=> gfxImpl.fillText(x, y, str, font, align),
 	};
 
 	let clearColor = [0, 0, 0];
@@ -105,11 +105,11 @@ let app = arcamini.app = (function(canvas_id='arcamini_canvas') {
 
 	//--- window --------------------------------------------------------
 	window.title = function(str) { document.title = str; };
-	window.width = function() { return canvas.width; };
-	window.height = function() { return canvas.height; };
-	window.color = function(color) {
+	window.getWidth = function() { return canvas.width; };
+	window.getHeight = function() { return canvas.height; };
+	window.setColor = function(color) {
 		if(color === undefined || color === 0)
-			throw new TypeError("window.color(value) expects a non-zero integer color value");
+			throw new TypeError("window.setColor(value) expects a non-zero integer color value");
 		clearColor[0] = ((color >>> 24) & 0xff) / 255;
 		clearColor[1] = ((color >>> 16) & 0xff) / 255;
 		clearColor[2] = ((color >>> 8) & 0xff) / 255;
@@ -145,7 +145,7 @@ let app = arcamini.app = (function(canvas_id='arcamini_canvas') {
 
 	//--- resource --------------------------------------------------------
 	window.resource = {
-		getImage: function(name, scale=1.0, centerX=0.0, centerY=0.0, filtering=1) {
+		loadImage: function(name, scale=1.0, centerX=0.0, centerY=0.0, filtering=1) {
 			return gfxImpl.loadTexture(name, {scale, centerX, centerY, filtering}, trackLoad());
 		},
 		createImage: function(data, width, height, centerX=0.0, centerY=0.0, filtering=1) {
@@ -157,19 +157,19 @@ let app = arcamini.app = (function(canvas_id='arcamini_canvas') {
 			const blob = new Blob([svg], {type: 'image/svg+xml'});
 			return gfxImpl.loadTexture(URL.createObjectURL(blob), {scale, centerX, centerY}, trackLoad());
 		},
-		getTileImage: function(parent, x, y, w, h, centerX=0.0, centerY=0.0) {
+		createTileImage: function(parent, x, y, w, h, centerX=0.0, centerY=0.0) {
 			return gfxImpl.createTileTexture(parent, x, y, w, h, {centerX, centerY}, trackLoad());
 		},
-		getTileGrid: function(image, tilesX, tilesY=1, borderW=0) {
+		createTileGrid: function(image, tilesX, tilesY=1, borderW=0) {
 			return gfxImpl.createTileTextures(image, tilesX, tilesY, borderW, undefined, trackLoad());
 		},
-		getAudio: function(name) {
+		loadAudio: function(name) {
 			return arcamini.audio.load(name, undefined, trackLoad());
 		},
 		createAudio: function(data, numChannels=1) {
 			return arcamini.audio.uploadPCM(data, numChannels);
 		},
-		getFont: function(name, fontSize=16) {
+		loadFont: function(name, fontSize=16) {
 			const suffix = name.substr(name.lastIndexOf('.') + 1).toLowerCase();
 			if(suffix === 'ttf')
 				return gfxImpl.loadFont(name, {size: fontSize}, trackLoad());
@@ -372,7 +372,7 @@ let app = arcamini.app = (function(canvas_id='arcamini_canvas') {
 				throw new ReferenceError('window.switchScene: file not found: ' + fname);
 			return resp.text();
 		}).then((text)=>{
-			// make sure window.width()/height() already reflect the real
+			// make sure window.getWidth()/getHeight() already reflect the real
 			// canvas size before the script runs, since games commonly
 			// read them once at top level (as falling_blocks.js does)
 			adjustCanvasSize();
@@ -380,7 +380,7 @@ let app = arcamini.app = (function(canvas_id='arcamini_canvas') {
 		}).then(()=>{
 			// mirror the native runtime's synchronous resource loading: don't fire
 			// enter() until every resource requested while evaluating the script
-			// (getImage/getAudio/getFont/... called at top level) is ready
+			// (loadImage/loadAudio/loadFont/... called at top level) is ready
 			return new Promise((resolve)=>{ waitForResources(resolve); });
 		}).then(()=>{
 			currentDriver = driver;

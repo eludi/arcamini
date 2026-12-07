@@ -1,7 +1,7 @@
 import random, math
 from arcamini import window, resource, audio
 
-winSzX, winSzY, sc = window.width(), window.height(), window.height()/480
+winSzX, winSzY, sc = window.getWidth(), window.getHeight(), window.getHeight()/480
 player, pipes, score, state = {"y":0,"vy":0}, [], 0, "play"
 notes = [resource.createAudio([math.sin(2*math.pi*f*n/44100)
     for n in range(8000 if f==220 else 2000)]) for f in (220,440,554,659,880)]
@@ -9,7 +9,7 @@ notes = [resource.createAudio([math.sin(2*math.pi*f*n/44100)
 def enter(args):
     global player, pipes, score, state
     player["y"]=winSzY//2; player["vy"]=0; pipes.clear(); score=0; state="play"
-    window.color(0x202020ff)
+    window.setColor(0x202020ff)
 
 def input(evt,dev,id,val,v2=None):
     if state=="over" and evt=="button" and val>0: enter(None)
@@ -30,9 +30,9 @@ def update(dt):
     return True
 
 def draw(g):
-    g.color(0x00ff00ff); g.fillRect(50*sc,player["y"],30*sc,30*sc)
-    g.color(0xff0000ff)
+    g.setColor(0x00ff00ff); g.fillRect(50*sc,player["y"],30*sc,30*sc)
+    g.setColor(0xff0000ff)
     for p in pipes:
         g.fillRect(p[0],0,40*sc,p[1]-60*sc); g.fillRect(p[0],p[1]+60*sc,40*sc,winSzY-p[1]-60*sc)
-    g.color(0xffffffff); g.fillText(0,10*sc,20*sc,f"Score:{score}")
-    if state=="over": g.fillText(0,winSzX//2,winSzY//2,"GAME OVER",1)
+    g.setColor(0xffffffff); g.renderText(0,10*sc,20*sc,f"Score:{score}")
+    if state=="over": g.renderText(0,winSzX//2,winSzY//2,"GAME OVER",1)
