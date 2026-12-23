@@ -35,7 +35,8 @@ int main(int argc, char** argv) {
 	int winSzX = 640, winSzY = 480, windowFlags = WINDOW_VSYNC;
 	char* archiveName = NULL;
 	int debug_port = 0;
-	const char* usage = "usage: %s [-w width] [-h height] [-f(ullscreen)] [-d debug_port] script.js [arg1, arg2, ...]\n";
+	float resScale = 0; // resource scale; 0 = auto-detect from window size
+	const char* usage = "usage: %s [-w width] [-h height] [-f(ullscreen)] [-s scale] [-d debug_port] script.js [arg1, arg2, ...]\n";
 	int argn;
 	for(argn=1; argn<argc-1; ++argn) {
 		if(strcmp(argv[argn],"-f")==0)
@@ -44,6 +45,8 @@ int main(int argc, char** argv) {
 			winSzX = atoi(argv[++argn]);
 		else if(strcmp(argv[argn],"-h")==0 && argn+1<argc-1)
 			winSzY = atoi(argv[++argn]);
+		else if(strcmp(argv[argn],"-s")==0 && argn+1<argc-1)
+			resScale = (float)atof(argv[++argn]);
 		else if(strcmp(argv[argn],"-d")==0 && argn+1<argc-1) {
 			debug_port = atoi(argv[++argn]);
 			debug = 1;
@@ -88,13 +91,23 @@ int main(int argc, char** argv) {
 	srand(time(NULL));
 	AudioOpen(44100, 8);
 	AudioSetVolume(0.5);
+	const int reqSzX = winSzX, reqSzY = winSzY;
 	if(WindowOpen(winSzX, winSzY, windowFlags)!=0) {
 		fprintf(stderr, "Setting video mode failed.\n");
 		return -1;
 	}
 	winSzX = WindowWidth();
 	winSzY = WindowHeight();
-	gfxInit(winSzX, winSzY, 1, WindowRenderer());
+	if(resScale <= 0) {
+		// auto-detect: e.g. a 640x360 logical window in fullscreen on a 1920x1080
+		// display implies a scale factor of 3; resources are then rasterized at 3x
+		const float sx = reqSzX > 0 ? (float)winSzX / reqSzX : 1.0f;
+		const float sy = reqSzY > 0 ? (float)winSzY / reqSzY : 1.0f;
+		resScale = sx < sy ? sx : sy;
+		if(resScale < 1.0f)
+			resScale = 1.0f; // never downscale resources
+	}
+	gfxInit(winSzX, winSzY, resScale, WindowRenderer());
 
 	char* scriptBaseName = ResourceBaseName(scriptName);
 	arcmStorageInit("arcaqjs", scriptBaseName);

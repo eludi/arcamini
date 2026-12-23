@@ -1,5 +1,6 @@
 #include "bindings.h"
 #include "arcamini.h"
+#include "graphics.h"
 #include "quickjs.h"
 #include <stdint.h>
 #include <stddef.h>
@@ -261,6 +262,10 @@ static JSValue js_WindowHeight(JSContext *ctx, JSValueConst this_val, int argc, 
     return JS_NewInt32(ctx, WindowHeight());
 }
 
+static JSValue js_WindowResScale(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    return JS_NewFloat64(ctx, gfxGetResScale());
+}
+
 static JSValue js_WindowClearColor(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     uint32_t color = 0;
     if (JS_ToUint32(ctx, &color, argv[0]) || color == 0)
@@ -327,6 +332,7 @@ static const JSCFunctionListEntry js_Window_funcs[] = {
     JS_CFUNC_DEF("title", 1, js_WindowTitle),
     JS_CFUNC_DEF("getWidth", 0, js_WindowWidth),
     JS_CFUNC_DEF("getHeight", 0, js_WindowHeight),
+    JS_CFUNC_DEF("getResScale", 0, js_WindowResScale),
     JS_CFUNC_DEF("setColor", 1, js_WindowClearColor),
     JS_CFUNC_DEF("switchScene", 1, js_WindowSwitchScene),
 };

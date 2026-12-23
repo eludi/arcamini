@@ -108,10 +108,13 @@ uint32_t arcmResourceGetTileImage(uint32_t parent, int x, int y, int w, int h, f
 uint32_t arcmQueryImage(uint32_t image, const char* property) {
 	int w = 0, h = 0;
 	gfxImageDimensions(image, &w, &h);
+	// textures may be rasterized at a higher resource scale; report the logical
+	// size (texture pixels * image scale) so games keep working in logical coords:
+	const float sc = gfxImageGetScale(image);
 	if(!strcmp(property, "width"))
-		return (uint32_t)w;
+		return (uint32_t)(w * sc);
 	if(!strcmp(property, "height"))
-		return (uint32_t)h;
+		return (uint32_t)(h * sc);
 	return 0;
 }
 
