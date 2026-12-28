@@ -255,11 +255,19 @@ static JSValue js_WindowTitle(JSContext *ctx, JSValueConst this_val, int argc, J
 }
 
 static JSValue js_WindowWidth(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
-    return JS_NewInt32(ctx, WindowWidth());
+    return JS_NewInt32(ctx, gfxGetWidth());
 }
 
 static JSValue js_WindowHeight(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
-    return JS_NewInt32(ctx, WindowHeight());
+    return JS_NewInt32(ctx, gfxGetHeight());
+}
+
+static JSValue js_WindowSetLogicalSize(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    int32_t w, h;
+    if (argc < 2 || JS_ToInt32(ctx, &w, argv[0]) || JS_ToInt32(ctx, &h, argv[1]))
+        return JS_ThrowTypeError(ctx, "window.setLogicalSize(width, height) expects two integers");
+    gfxSetLogicalSize(w, h);
+    return JS_UNDEFINED;
 }
 
 static JSValue js_WindowResScale(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
@@ -332,6 +340,7 @@ static const JSCFunctionListEntry js_Window_funcs[] = {
     JS_CFUNC_DEF("title", 1, js_WindowTitle),
     JS_CFUNC_DEF("getWidth", 0, js_WindowWidth),
     JS_CFUNC_DEF("getHeight", 0, js_WindowHeight),
+    JS_CFUNC_DEF("setLogicalSize", 2, js_WindowSetLogicalSize),
     JS_CFUNC_DEF("getResScale", 0, js_WindowResScale),
     JS_CFUNC_DEF("setColor", 1, js_WindowClearColor),
     JS_CFUNC_DEF("switchScene", 1, js_WindowSwitchScene),

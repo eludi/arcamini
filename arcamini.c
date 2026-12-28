@@ -26,6 +26,11 @@ static int circleSegments(float r) {
 void gfxFillCircle(float x, float y, float r) {
 	if(r <= 0.0f)
 		return;
+	if(r <= 16.0f) {
+		gfxDrawImage(GFX_IMG_CIRCLE, x, y, 0, r*2, 0);
+		return;
+	}
+
 	const int segments = circleSegments(r);
 	const float twoPi = 6.283185307179586f;
 	// triangle fan: center vertex plus two rim vertices per triangle

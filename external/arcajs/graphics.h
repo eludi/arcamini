@@ -4,8 +4,13 @@
 #include <stddef.h>
 #include <stdbool.h>
 
-#define GFX_IMG_CIRCLE 1
-#define GFX_IMG_SQUARE 2
+// Built-in image handles are fixed constants: handle 0 is a reserved invalid
+// sentinel, 1 is the default font, and the circle/square point sprites are baked
+// eagerly at startup so app code can rely on these values. App-uploaded images
+// start at 4.
+#define GFX_IMG_DEFAULT_FONT 1
+#define GFX_IMG_CIRCLE 2
+#define GFX_IMG_SQUARE 3
 
 #define GFX_BLEND_NONE 0
 #define GFX_BLEND_ALPHA 1
@@ -14,11 +19,25 @@
 #define GFX_BLEND_MUL 8
 
 ///@{ setup and resource management:
+/// vpWidth/vpHeight are the window size in lo-DPI pixels. resourceScale > 0 is an
+/// explicit display scale (-s): the app-visible size becomes window/resourceScale and
+/// the gfx context is pre-scaled by it. 0 = unset: default scale 1, or derived from
+/// a logical size declared via gfxSetLogicalSize().
 extern void gfxInit(uint16_t vpWidth, uint16_t vpHeight, float resourceScale, void *arg);
 extern void gfxClose();
-/// returns the resource scale in effect (set by gfxInit). SVG images are rasterized and
-/// TTF fonts are baked at this scale so they stay crisp when the scene is upscaled.
+/// returns the display scale in effect. The app-visible size is window/s (or the
+/// declared logical size), and the gfx context is pre-scaled by s every frame.
 extern float gfxGetResScale();
+/// returns the scale resources are rasterized/baked at (display scale * pixel ratio)
+extern float gfxGetBakeScale();
+/// returns the app-visible width/height (window size / s, or declared logical size)
+extern int gfxGetWidth();
+extern int gfxGetHeight();
+/// declares a fixed logical (design) size: the app-visible size becomes exactly
+/// width x height and the display scale is derived from the window size. Must be
+/// called before the first frame and before loading resources; ignored if an
+/// explicit resourceScale was given to gfxInit() or the first frame already ran.
+extern void gfxSetLogicalSize(int width, int height);
 extern void gfxTextureFiltering(int level);
 
 /// uploads an image from a memory buffer and returns a handle (0 in case of an error)

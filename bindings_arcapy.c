@@ -1,6 +1,7 @@
 #include "bindings.h"
 #include "pocketpy.h"
 #include "arcamini.h"
+#include "graphics.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,11 +20,23 @@ static bool handleException() {
 
 // --- window bindings ---
 static bool py_WindowWidth(int argc, py_StackRef argv) {
-	py_newint(py_retval(), WindowWidth());
+	py_newint(py_retval(), gfxGetWidth());
 	return true;
 }
 static bool py_WindowHeight(int argc, py_StackRef argv) {
-	py_newint(py_retval(), WindowHeight());
+	py_newint(py_retval(), gfxGetHeight());
+	return true;
+}
+static bool py_WindowSetLogicalSize(int argc, py_StackRef argv) {
+	int64_t w, h;
+	if(!py_castint(py_arg(0), &w) || !py_castint(py_arg(1), &h))
+		return false;
+	gfxSetLogicalSize((int)w, (int)h);
+	py_newnone(py_retval());
+	return true;
+}
+static bool py_WindowResScale(int argc, py_StackRef argv) {
+	py_newfloat(py_retval(), gfxGetResScale());
 	return true;
 }
 static bool py_WindowClearColor(int argc, py_StackRef argv) {
@@ -506,6 +519,8 @@ static void bindArcamini() {
 	py_Ref window_ns = py_newmodule("window");
 	py_bindfunc(window_ns, "getWidth", py_WindowWidth);
 	py_bindfunc(window_ns, "getHeight", py_WindowHeight);
+	py_bindfunc(window_ns, "setLogicalSize", py_WindowSetLogicalSize);
+	py_bindfunc(window_ns, "getResScale", py_WindowResScale);
 	py_bindfunc(window_ns, "setColor", py_WindowClearColor);
 	py_bindfunc(window_ns, "switchScene", py_switchScene);
 	py_setdict(arcamini_ns, py_name("window"), window_ns);

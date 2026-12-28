@@ -167,24 +167,15 @@ bool arcamini_init(int winSzX, int winSzY, bool fullscreen, const char* archiveN
     int windowFlags = WINDOW_VSYNC;
     if (fullscreen)
         windowFlags |= WINDOW_FULLSCREEN;
-    const int reqSzX = winSzX, reqSzY = winSzY;
     if(WindowOpen(winSzX, winSzY, windowFlags)!=0) {
         fprintf(stderr, "Setting video mode failed.\n");
         return false;
     }
     winSzX = WindowWidth();
     winSzY = WindowHeight();
-    // auto-detect resource scale (e.g. 640x360 fullscreen on 1920x1080 -> 3) so
-    // SVG fonts are rasterized and TTF glyphs baked at the effective display scale:
-    float resScale = 1.0f;
-    {
-        const float sx = reqSzX > 0 ? (float)winSzX / reqSzX : 1.0f;
-        const float sy = reqSzY > 0 ? (float)winSzY / reqSzY : 1.0f;
-        resScale = sx < sy ? sx : sy;
-        if(resScale < 1.0f)
-            resScale = 1.0f; // never downscale resources
-    }
-    gfxInit(winSzX, winSzY, resScale, WindowRenderer());
+    // -w/-h define the window in lo-DPI pixels; scale unset (default 1, or derived
+    // from a logical size declared by the app via window.setLogicalSize)
+    gfxInit(winSzX, winSzY, 0.0f, WindowRenderer());
     WindowTitle(scriptBaseName);
     WindowShowPointer(0);
 

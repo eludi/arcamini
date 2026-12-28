@@ -48,8 +48,10 @@ _lib.ResourceGetText.restype  = ctypes.c_char_p
 window = types.SimpleNamespace()
 window._width = 0
 window._height = 0
-window.getWidth = lambda: window._width
-window.getHeight = lambda: window._height
+window.getWidth = lambda: _lib.gfxGetWidth()
+window.getHeight = lambda: _lib.gfxGetHeight()
+window.setLogicalSize = lambda width, height: _lib.gfxSetLogicalSize(c_int(width), c_int(height))
+window.getResScale = lambda: _lib.gfxGetResScale()
 window.setColor = lambda color: _lib.WindowClearColor(c_uint(color))
 
 #extern int WindowWidth();
@@ -58,6 +60,18 @@ _lib.WindowWidth.restype = c_int
 #extern int WindowHeight();
 _lib.WindowHeight.argtypes = []
 _lib.WindowHeight.restype = c_int
+#extern int gfxGetWidth();
+_lib.gfxGetWidth.argtypes = []
+_lib.gfxGetWidth.restype = c_int
+#extern int gfxGetHeight();
+_lib.gfxGetHeight.argtypes = []
+_lib.gfxGetHeight.restype = c_int
+#extern float gfxGetResScale();
+_lib.gfxGetResScale.argtypes = []
+_lib.gfxGetResScale.restype = c_float
+#extern void gfxSetLogicalSize(int width, int height);
+_lib.gfxSetLogicalSize.argtypes = [c_int, c_int]
+_lib.gfxSetLogicalSize.restype = None
 #extern void WindowClearColor(uint32_t color);
 _lib.WindowClearColor.argtypes = [c_uint]
 _lib.WindowClearColor.restype = None
@@ -347,8 +361,8 @@ def init(width, height, fullscreen, fname:str):
     if not _lib.arcamini_init(width, height, fullscreen,
         archiveName.encode('utf-8'), scriptBaseName.encode('utf-8')):
         raise RuntimeError("Failed to initialize arcamini with startup script " + fname)
-    window._width = _lib.WindowWidth()
-    window._height = _lib.WindowHeight()
+    window._width = _lib.gfxGetWidth()
+    window._height = _lib.gfxGetHeight()
 
 def run():
     """ register C callbacks and run main loop"""

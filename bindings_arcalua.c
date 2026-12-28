@@ -1,5 +1,6 @@
 #include "arcamini.h"
 #include "bindings.h"
+#include "graphics.h"
 #define LUA_IMPL
 #include "minilua.h"
 
@@ -27,12 +28,22 @@ static void handleException(lua_State *L) {
 
 // --- Window Functions ---
 static int lua_WindowWidth(lua_State *L) {
-    lua_pushinteger(L, WindowWidth());
+    lua_pushinteger(L, gfxGetWidth());
     return 1;
 }
 
 static int lua_WindowHeight(lua_State *L) {
-    lua_pushinteger(L, WindowHeight());
+    lua_pushinteger(L, gfxGetHeight());
+    return 1;
+}
+
+static int lua_WindowSetLogicalSize(lua_State *L) {
+    gfxSetLogicalSize((int)luaL_checkinteger(L, 1), (int)luaL_checkinteger(L, 2));
+    return 0;
+}
+
+static int lua_WindowResScale(lua_State *L) {
+    lua_pushnumber(L, gfxGetResScale());
     return 1;
 }
 
@@ -78,6 +89,8 @@ static int lua_WindowSwitchScene(lua_State *L) {
 static const luaL_Reg window_funcs[] = {
     {"getWidth", lua_WindowWidth},
     {"getHeight", lua_WindowHeight},
+    {"setLogicalSize", lua_WindowSetLogicalSize},
+    {"getResScale", lua_WindowResScale},
     {"setColor", lua_WindowClearColor},
     {"switchScene", lua_WindowSwitchScene},
     {NULL, NULL}
