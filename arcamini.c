@@ -240,48 +240,59 @@ int arcmDispatchInputEvents(void* callback) {
 				case SDLK_RIGHT: dispatchAxisEvent(numControllers+0, 0, +1.0f, callback); break;
 				case SDLK_UP: dispatchAxisEvent(numControllers+0, 1, -1.0f, callback); break;
 				case SDLK_DOWN: dispatchAxisEvent(numControllers+0, 1, 1.0f, callback); break;
-				case ' ':
-				case SDLK_RETURN: dispatchButtonEvent(numControllers+0, 0, 1.0f, callback); break;
-				case SDLK_BACKSPACE: dispatchButtonEvent(numControllers+0, 1, 1.0f, callback); break;
-				case SDLK_RALT: dispatchButtonEvent(numControllers+0, 2, 1.0f, callback); break;
-				case SDLK_RCTRL: dispatchButtonEvent(numControllers+0, 3, 1.0f, callback); break;
-				case SDLK_TAB: dispatchButtonEvent(numControllers+0, 6, 1.0f, callback); break;
-				case SDLK_ESCAPE: dispatchButtonEvent(numControllers+0, 7, 1.0f, callback); break;
+
+				case SDLK_RALT: dispatchButtonEvent(numControllers+0, 0, 1.0f, callback); break;
+				case SDLK_RCTRL: dispatchButtonEvent(numControllers+0, 1, 1.0f, callback); break;
+				case SDLK_RETURN: dispatchButtonEvent(numControllers+0, 2, 1.0f, callback); break;
+				case ' ': dispatchButtonEvent(numControllers+0, 3, 1.0f, callback); break;
+				case SDLK_BACKSPACE: dispatchButtonEvent(numControllers+0, 6, 1.0f, callback); break;
+				case SDLK_DELETE: dispatchButtonEvent(numControllers+0, 7, 1.0f, callback); break;
 
 				case 'a': dispatchAxisEvent(numControllers+1, 0, -1.0f, callback); break;
 				case 'd': dispatchAxisEvent(numControllers+1, 0, 1.0f, callback); break;
 				case 'w': dispatchAxisEvent(numControllers+1, 1, -1.0f, callback); break;
 				case 's': dispatchAxisEvent(numControllers+1, 1, 1.0f, callback); break;
+
+				case SDLK_LCTRL:
 				case '1': dispatchButtonEvent(numControllers+1, 0, 1.0f, callback); break;
+				case SDLK_LALT:
 				case '2': dispatchButtonEvent(numControllers+1, 1, 1.0f, callback); break;
 				case '3': dispatchButtonEvent(numControllers+1, 2, 1.0f, callback); break;
 				case '4': dispatchButtonEvent(numControllers+1, 3, 1.0f, callback); break;
+				case SDLK_TAB: dispatchButtonEvent(numControllers+1, 6, 1.0f, callback); break;
+				case SDLK_ESCAPE: dispatchButtonEvent(numControllers+1, 7, 1.0f, callback); break;
 
 				case SDLK_VOLUMEUP: arcmAudioDeltaVolume(+0.1f); break;
 				case SDLK_VOLUMEDOWN: arcmAudioDeltaVolume(-0.1f); break;
 			}
 			break;
 		case SDL_KEYUP: {
-				if(evt.type == SDL_KEYUP) switch(evt.key.keysym.sym) {
+			if(evt.type == SDL_KEYUP) switch(evt.key.keysym.sym) {
 				case SDLK_LEFT:
 				case SDLK_RIGHT: dispatchAxisEvent(numControllers+0, 0, 0.0f, callback); break;
 				case SDLK_UP:
 				case SDLK_DOWN: dispatchAxisEvent(numControllers+0, 1, 0.0f, callback); break;
-				case SDLK_RETURN: dispatchButtonEvent(numControllers+0, 0, 0.0f, callback); break;
-				case SDLK_BACKSPACE: dispatchButtonEvent(numControllers+0, 1, 0.0f, callback); break;
-				case SDLK_RALT: dispatchButtonEvent(numControllers+0, 2, 0.0f, callback); break;
-				case SDLK_RCTRL: dispatchButtonEvent(numControllers+0, 3, 0.0f, callback); break;
-				case SDLK_TAB: dispatchButtonEvent(numControllers+0, 6, 0.0f, callback); break;
-				case SDLK_ESCAPE: dispatchButtonEvent(numControllers+0, 7, 0.0f, callback); break;
+
+				case SDLK_RALT: dispatchButtonEvent(numControllers+0, 0, 0.0f, callback); break;
+				case SDLK_RCTRL: dispatchButtonEvent(numControllers+0, 1, 0.0f, callback); break;
+				case SDLK_RETURN: dispatchButtonEvent(numControllers+0, 2, 0.0f, callback); break;
+				case ' ': dispatchButtonEvent(numControllers+0, 3, 0.0f, callback); break;
+				case SDLK_BACKSPACE: dispatchButtonEvent(numControllers+0, 6, 0.0f, callback); break;
+				case SDLK_DELETE: dispatchButtonEvent(numControllers+0, 7, 0.0f, callback); break;
 
 				case 'a':
 				case 'd': dispatchAxisEvent(numControllers+1, 0, 0.0f, callback); break;
 				case 'w':
 				case 's': dispatchAxisEvent(numControllers+1, 1, 0.0f, callback); break;
+
+				case SDLK_LCTRL:
 				case '1': dispatchButtonEvent(numControllers+1, 0, 0.0f, callback); break;
+				case SDLK_LALT:
 				case '2': dispatchButtonEvent(numControllers+1, 1, 0.0f, callback); break;
 				case '3': dispatchButtonEvent(numControllers+1, 2, 0.0f, callback); break;
 				case '4': dispatchButtonEvent(numControllers+1, 3, 0.0f, callback); break;
+				case SDLK_TAB: dispatchButtonEvent(numControllers+1, 6, 0.0f, callback); break;
+				case SDLK_ESCAPE: dispatchButtonEvent(numControllers+1, 7, 0.0f, callback); break;
 			}
 			break;
 		}
