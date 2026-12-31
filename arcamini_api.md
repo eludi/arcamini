@@ -42,17 +42,34 @@ Called when leaving a scene before switching to another scene or shutting down t
 ## module window
 
 functions to query and manipulate the application window
+### function title
+Sets the window title
+#### Parameters:
+- {string} title - the window title text
+
 ### function getWidth
-Returns the current window width in pixels
+Returns the app-visible (logical) width in pixels: the window width divided by the display scale (see getResScale()), or the logical size declared via setLogicalSize()
 
 #### Returns:
 - {int}
 
 ### function getHeight
-Returns the current window height in pixels
+Returns the app-visible (logical) height in pixels: the window height divided by the display scale (see getResScale()), or the logical size declared via setLogicalSize()
 
 #### Returns:
 - {int}
+
+### function setLogicalSize
+Declares a fixed logical (design) size: the app-visible size becomes exactly width x height and the display scale is derived from the window size. Must be called before the first frame and before loading resources; ignored if an explicit display scale was given (-s) or the first frame already ran.
+#### Parameters:
+- {int} width - the logical (design) width in pixels
+- {int} height - the logical (design) height in pixels
+
+### function getResScale
+Returns the display scale in effect. The app-visible size is the window size divided by this scale (or the declared logical size), and the gfx context is pre-scaled by it every frame.
+
+#### Returns:
+- {float}
 
 ### function setColor
 Sets the window background color
@@ -247,8 +264,8 @@ creates a sub-image from an existing image. Returns handle of the sub-image or 0
 creates multiple tile images an existing image. The image is divided into tilesX x tilesY tiles, optionally with a border of borderW pixels between the tiles. Returns handle of the first tile or 0 if the tile images could not be created.
 #### Parameters:
 - {uint32} image - the handle of the parent image
-- {int} tilesX - the number of tiles in horizontal direction
-- {int} tilesY (default: 1) - the number of tiles in vertical direction
+- {uint32} tilesX - the number of tiles in horizontal direction
+- {uint32} tilesY (default: 1) - the number of tiles in vertical direction
 - {int} borderW (default: 0) - the width of the border around tiles in pixels
 
 #### Returns:

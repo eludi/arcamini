@@ -48,12 +48,16 @@ _lib.ResourceGetText.restype  = ctypes.c_char_p
 window = types.SimpleNamespace()
 window._width = 0
 window._height = 0
+window.title = lambda title: _lib.WindowTitle(title.encode('utf-8'))
 window.getWidth = lambda: _lib.gfxGetWidth()
 window.getHeight = lambda: _lib.gfxGetHeight()
 window.setLogicalSize = lambda width, height: _lib.gfxSetLogicalSize(c_int(width), c_int(height))
 window.getResScale = lambda: _lib.gfxGetResScale()
 window.setColor = lambda color: _lib.WindowClearColor(c_uint(color))
 
+#extern void WindowTitle(const char *str);
+_lib.WindowTitle.argtypes = [ctypes.c_char_p]
+_lib.WindowTitle.restype = None
 #extern int WindowWidth();
 _lib.WindowWidth.argtypes = []
 _lib.WindowWidth.restype = c_int

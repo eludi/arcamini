@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import json
 
 def param_md(param):

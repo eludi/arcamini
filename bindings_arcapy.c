@@ -19,6 +19,12 @@ static bool handleException() {
 }
 
 // --- window bindings ---
+static bool py_WindowTitle(int argc, py_StackRef argv) {
+	PY_CHECK_ARGC(1);
+	WindowTitle(py_tostr(py_arg(0)));
+	py_newnone(py_retval());
+	return true;
+}
 static bool py_WindowWidth(int argc, py_StackRef argv) {
 	py_newint(py_retval(), gfxGetWidth());
 	return true;
@@ -517,6 +523,7 @@ static void bindArcamini() {
 	// window subnamespace
 
 	py_Ref window_ns = py_newmodule("window");
+	py_bindfunc(window_ns, "title", py_WindowTitle);
 	py_bindfunc(window_ns, "getWidth", py_WindowWidth);
 	py_bindfunc(window_ns, "getHeight", py_WindowHeight);
 	py_bindfunc(window_ns, "setLogicalSize", py_WindowSetLogicalSize);

@@ -27,6 +27,11 @@ static void handleException(lua_State *L) {
 }
 
 // --- Window Functions ---
+static int lua_WindowTitle(lua_State *L) {
+    WindowTitle(luaL_checkstring(L, 1));
+    return 0;
+}
+
 static int lua_WindowWidth(lua_State *L) {
     lua_pushinteger(L, gfxGetWidth());
     return 1;
@@ -87,6 +92,7 @@ static int lua_WindowSwitchScene(lua_State *L) {
 }
 
 static const luaL_Reg window_funcs[] = {
+    {"title", lua_WindowTitle},
     {"getWidth", lua_WindowWidth},
     {"getHeight", lua_WindowHeight},
     {"setLogicalSize", lua_WindowSetLogicalSize},

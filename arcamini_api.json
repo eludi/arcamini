@@ -54,15 +54,33 @@
 		"module":"window",
 		"description": "functions to query and manipulate the application window",
 		"functions": [
+			{ "function":"title",
+				"parameters": [ { "name":"title", "type":"string", "description": "the window title text" } ],
+				"returnType": null,
+				"description": "Sets the window title"
+			},
 			{ "function":"getWidth",
 				"parameters": [ ],
 				"returnType": "int",
-				"description": "Returns the current window width in pixels"
+				"description": "Returns the app-visible (logical) width in pixels: the window width divided by the display scale (see getResScale()), or the logical size declared via setLogicalSize()"
 			},
 			{ "function":"getHeight",
 				"parameters": [ ],
 				"returnType": "int",
-				"description": "Returns the current window height in pixels"
+				"description": "Returns the app-visible (logical) height in pixels: the window height divided by the display scale (see getResScale()), or the logical size declared via setLogicalSize()"
+			},
+			{ "function":"setLogicalSize",
+				"parameters": [
+					{ "name":"width", "type":"int", "description": "the logical (design) width in pixels" },
+					{ "name":"height", "type":"int", "description": "the logical (design) height in pixels" }
+				],
+				"returnType": null,
+				"description": "Declares a fixed logical (design) size: the app-visible size becomes exactly width x height and the display scale is derived from the window size. Must be called before the first frame and before loading resources; ignored if an explicit display scale was given (-s) or the first frame already ran."
+			},
+			{ "function":"getResScale",
+				"parameters": [ ],
+				"returnType": "float",
+				"description": "Returns the display scale in effect. The app-visible size is the window size divided by this scale (or the declared logical size), and the gfx context is pre-scaled by it every frame."
 			},
 			{ "function":"setColor",
 				"parameters": [ { "name":"color", "type":"uint32", "description": "window background color. All colors are 32bit unsigned values in 0xRRGGBBAA format." } ],
@@ -292,8 +310,8 @@
 			{ "function":"createTileGrid",
 				"parameters": [
 					{ "name":"image", "type":"uint32", "description":"the handle of the parent image" },
-					{ "name":"tilesX", "type":"int", "description":"the number of tiles in horizontal direction" },
-					{ "name":"tilesY", "type":"int", "defaultValue":1, "description":"the number of tiles in vertical direction" },
+					{ "name":"tilesX", "type":"uint32", "description":"the number of tiles in horizontal direction" },
+					{ "name":"tilesY", "type":"uint32", "defaultValue":1, "description":"the number of tiles in vertical direction" },
 					{ "name":"borderW", "type":"int", "defaultValue":0, "description":"the width of the border around tiles in pixels" }
 				],
 				"returnType": "uint32",
